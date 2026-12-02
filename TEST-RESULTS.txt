@@ -1,0 +1,219 @@
+POP! P3 / 验证记录
+日期：2026-12-01
+
+Node 自动测试（真实模块，模拟 DOM、时钟与音频设备）
+node --test tests/*.test.cjs
+
+TAP version 13
+# PASS: lazy audio creation; no sound before first unlock
+# PASS: a pop tracks all three scheduled sound layers as one voice
+# PASS: stopAll cancels future scheduled sounds and disconnects every node
+# PASS: suspended sounds are discarded; resume never creates a backlog
+# PASS: natural endings clean up only after every layer finishes
+# PASS: dense bursts remain capped at 24 active sound events
+# PASS: mute clears active sounds; unmute plays fresh events only
+# PASS: a context interruption cancels its active voices
+# PASS: plastic rustle is throttled; reset clears timing and voices
+# ALL 9 AUDIO LIFECYCLE CHECKS PASSED
+# Subtest: tests/audio.test.cjs
+ok 1 - tests/audio.test.cjs
+  ---
+  duration_ms: 38.975852
+  type: 'test'
+  ...
+# Subtest: opening a sheet is quiet; the first actual rupture earns the first discovery
+ok 2 - opening a sheet is quiet; the first actual rupture earns the first discovery
+  ---
+  duration_ms: 3.729717
+  type: 'test'
+  ...
+# Subtest: continuous popping reaches its boundary on the tenth rupture, never the ninth
+ok 3 - continuous popping reaches its boundary on the tenth rupture, never the ninth
+  ---
+  duration_ms: 2.068525
+  type: 'test'
+  ...
+# Subtest: separate physical gestures do not accumulate into a continuous streak
+ok 4 - separate physical gestures do not accumulate into a continuous streak
+  ---
+  duration_ms: 0.988218
+  type: 'test'
+  ...
+# Subtest: a handful requires eight gather ruptures within one physical squeeze
+ok 5 - a handful requires eight gather ruptures within one physical squeeze
+  ---
+  duration_ms: 0.993526
+  type: 'test'
+  ...
+# Subtest: gather pops do not award the flat-paper streak or contribute to its threshold
+ok 6 - gather pops do not award the flat-paper streak or contribute to its threshold
+  ---
+  duration_ms: 1.052815
+  type: 'test'
+  ...
+# Subtest: the stubborn bubble is discovered on attempt three, not by repeated updates of attempt two
+ok 7 - the stubborn bubble is discovered on attempt three, not by repeated updates of attempt two
+  ---
+  duration_ms: 1.040347
+  type: 'test'
+  ...
+# Subtest: a stubborn hold must reach 1600 ms, and invalid timing data earns nothing
+ok 8 - a stubborn hold must reach 1600 ms, and invalid timing data earns nothing
+  ---
+  duration_ms: 0.904092
+  type: 'test'
+  ...
+# Subtest: each discovery is notified once even if its qualifying event keeps arriving
+ok 9 - each discovery is notified once even if its qualifying event keeps arriving
+  ---
+  duration_ms: 2.042726
+  type: 'test'
+  ...
+# Subtest: variety requires all ten known paper types; repeats and unknown types do not substitute
+ok 10 - variety requires all ten known paper types; repeats and unknown types do not substitute
+  ---
+  duration_ms: 1.161119
+  type: 'test'
+  ...
+# Subtest: a new sheet keeps discoveries but ends the previous sheet’s gesture streak
+ok 11 - a new sheet keeps discoveries but ends the previous sheet’s gesture streak
+  ---
+  duration_ms: 1.246797
+  type: 'test'
+  ...
+# Subtest: a valid reload restores discoveries and paper collection without replaying toasts
+ok 12 - a valid reload restores discoveries and paper collection without replaying toasts
+  ---
+  duration_ms: 1.660881
+  type: 'test'
+  ...
+# Subtest: malformed, incompatible and unrecognized saved values cannot fabricate discoveries
+ok 13 - malformed, incompatible and unrecognized saved values cannot fabricate discoveries
+  ---
+  duration_ms: 3.604908
+  type: 'test'
+  ...
+# Subtest: denied storage access falls back to session progress without interrupting interaction
+ok 14 - denied storage access falls back to session progress without interrupting interaction
+  ---
+  duration_ms: 1.491086
+  type: 'test'
+  ...
+# Subtest: quota failure preserves the new discovery and reports session-only storage
+ok 15 - quota failure preserves the new discovery and reports session-only storage
+  ---
+  duration_ms: 0.912053
+  type: 'test'
+  ...
+# Subtest: independent shuffle bags: ten materials, twelve backgrounds, five layouts, no immediate repeats
+ok 16 - independent shuffle bags: ten materials, twelve backgrounds, five layouts, no immediate repeats
+  ---
+  duration_ms: 52.641561
+  type: 'test'
+  ...
+# Subtest: sheets can contain zero, one or multiple stubborn bubbles; links are disjoint and adjacent
+ok 17 - sheets can contain zero, one or multiple stubborn bubbles; links are disjoint and adjacent
+  ---
+  duration_ms: 84.035095
+  type: 'test'
+  ...
+# Subtest: soft bubble bursts on a tap, harder one survives and can eventually pop
+ok 18 - soft bubble bursts on a tap, harder one survives and can eventually pop
+  ---
+  duration_ms: 13.110232
+  type: 'test'
+  ...
+# Subtest: stubborn bubble never pops after several attempts, long press or gathering
+ok 19 - stubborn bubble never pops after several attempts, long press or gathering
+  ---
+  duration_ms: 26.080714
+  type: 'test'
+  ...
+# Subtest: air transfer conserves air, no rupture, receiver later vents both pockets
+ok 20 - air transfer conserves air, no rupture, receiver later vents both pockets
+  ---
+  duration_ms: 22.003785
+  type: 'test'
+  ...
+# Subtest: receiver pressed first: both pockets deflate exactly once, no stranded donor
+ok 21 - receiver pressed first: both pockets deflate exactly once, no stranded donor
+  ---
+  duration_ms: 14.490441
+  type: 'test'
+  ...
+# Subtest: five sound classes each have independent behavior; silent pop has no played sound
+ok 22 - five sound classes each have independent behavior; silent pop has no played sound
+  ---
+  duration_ms: 49.644166
+  type: 'test'
+  ...
+# Subtest: gather then unfold preserves collapse and links; reset cancels active gesture
+ok 23 - gather then unfold preserves collapse and links; reset cancels active gesture
+  ---
+  duration_ms: 29.809819
+  type: 'test'
+  ...
+# Subtest: completing a sheet excludes stubborn pockets but counts both sides of vented links
+ok 24 - completing a sheet excludes stubborn pockets but counts both sides of vented links
+  ---
+  duration_ms: 166.848509
+  type: 'test'
+  ...
+# Subtest: multi-stubborn discovery after individually revealing two stubborn bubbles
+ok 25 - multi-stubborn discovery after individually revealing two stubborn bubbles
+  ---
+  duration_ms: 17.853114
+  type: 'test'
+  ...
+# Subtest: pointer cancellation clears pending and pressure without popping
+ok 26 - pointer cancellation clears pending and pressure without popping
+  ---
+  duration_ms: 5.052659
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 566.353393
+
+Chromium 实际浏览器操作（Playwright 注入完整单文件，真实鼠标与模拟触屏，读取 Web Audio 分析器）
+
+PASS: P3 renders; paper number removed
+PASS: all 10 materials, 12 surfaces, 5 layouts, no repeats
+PASS: 0, 1, multiple stubborn counts sampled
+PASS: real mouse tap pops soft bubble
+PASS: nonzero Web Audio output
+PASS: hard bubble survives tap
+PASS: hard bubble pops after hold
+PASS: air moves, no rupture, air conserved
+PASS: drained donor cannot pop alone
+PASS: receiver vents both pockets
+PASS: sound class silent
+PASS: audio output silent
+PASS: sound class thud
+PASS: audio output thud
+PASS: sound class hiss
+PASS: audio output hiss
+PASS: sound class double
+PASS: audio output double
+PASS: two stubborn bubbles remain intact and revealed
+PASS: gather and twist bursts multiple pockets
+PASS: unfold retains popped states
+PASS: 12 discovery entries shown
+PASS: mute stops sound
+PASS: reset fresh state
+PASS: real drag crosses multiple bubbles
+PASS: mobile 320px no horizontal overflow
+PASS: mobile 320px touch tap
+PASS: mobile 390px no horizontal overflow
+PASS: mobile 390px touch tap
+PASS: no JavaScript exceptions
+SAMPLE: [["pillow", "chalk", "hex", 26, 1], ["blue", "ink", "grid", 52, 1], ["lime", "forest", "ribbon", 113, 3], ["milk", "sky", "loose", 40, 1], ["black", "terrazzo", "mixed", 78, 0], ["clear", "lemon", "ribbon", 48, 1], ["mint", "linen", "hex", 70, 0], ["rose", "slate", "loose", 57, 1], ["heart", "kraft", "mixed", 31, 1], ["amber", "peach", "grid", 37, 1], ["pillow", "lilac", "ribbon", 24, 1], ["heart", "ice", "hex", 31, 1], ["amber", "kraft", "mixed", 47, 0]]
+ALL 30 BROWSER CHECKS PASSED
+
+限制：未在实体手机、Safari 或 Firefox 验证，未进行人工听感测试；file:// 与本地 HTTP 导航受容器限制，因此以 set_content 加载相同 HTML 字节。气体转移与纸张形变为简化物理模型。

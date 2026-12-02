@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f2f1eb">
+  <meta name="description" content="POP! 一小片无所事事的时间。按压、滑动、揉捏，发现不同气泡纸和几件小事。">
+  <title>POP! — 一小片无所事事的时间</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="renderer.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="discoveries.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="experience">
+    <header class="masthead">
+      <div class="wordmark" aria-label="POP!">POP<span>!</span></div>
+      <div class="intro"><p>一小片，无所事事的时间。</p><span>A LITTLE MOMENT OF NOTHING.</span></div>
+      <button class="discover-button" id="discoveries-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 3 15 8l6 1-4 5 .6 6-5.6-2.5L6.4 20 7 14 3 9l6-1Z"/></svg><span>小小发现</span><span class="discover-count" id="discover-count">0</span></button>
+    </header>
+    <section class="workspace" aria-label="气泡纸互动区域">
+      <div class="toolbar">
+        <div class="paper-info"><span class="paper-swatch" id="paper-swatch" aria-hidden="true"></span><div><h1 id="paper-name">冰蓝气泡</h1><p id="paper-note">轻一点，再轻一点。</p></div></div>
+        <div class="modes" role="group" aria-label="操作方式">
+          <button class="mode active" id="flat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="4" width="16" height="16" rx="1.5"/><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><circle cx="9" cy="15" r="2"/><circle cx="15" cy="15" r="2"/></svg>慢慢捏</button>
+          <button class="mode" id="gather" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="m4 9 4-5 6 2 5-1 1 7-3 7-8 1-5-5zM8 4l4 8-8 3m8-3 7-7m-7 7 5 7m-5-7-3 8"/></svg>揉成团</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="sheet" width="1140" height="825" tabindex="0" role="application" aria-label="气泡纸。触摸或按压泡泡，按住拖动可以连续捏；也可切换揉成团。" aria-describedby="instructions"></canvas>
+        
+        <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><span class="toast-mark" id="toast-mark" aria-hidden="true">✳</span><div><small id="toast-kicker">小小发现</small><strong id="toast-title"></strong><p id="toast-description"></p></div></div>
+      </div>
+      <div class="instruction-row"><p id="instructions" aria-live="polite">轻按或按住滑过，难捏的那颗多按一会儿。</p></div>
+    </section>
+    <footer class="controls">
+      <button class="sound control" id="sound" aria-pressed="true" aria-label="声音：开启"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/><path class="sound-off" d="m17 10 4 4m0-4-4 4"/></svg><span id="sound-label">声音开着</span></button>
+      <p class="quiet-note">每张纸，脾气都不一样。</p>
+      <button class="new-sheet" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/></svg>换一张<span>再来一点新鲜感</span></button>
+    </footer>
+    <p class="keyboard-note">可用方向键选择泡泡，按住空格或回车挤压。</p>
+    <p class="sr-only" id="a11y-status" aria-live="polite"></p>
+    <noscript>请启用 JavaScript 体验 POP!</noscript>
+  </main>
+  <dialog id="discoveries-dialog" aria-labelledby="album-title">
+    <div class="album-head"><div><p class="eyebrow">LITTLE DISCOVERIES</p><h2 id="album-title">原来，这也值得记住。</h2></div><button class="close-button" id="discoveries-close" aria-label="关闭小小发现"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
+    <p class="album-intro">没有期限。随手玩，慢慢遇见。</p>
+    <div class="achievement-grid" id="achievement-grid"></div>
+    <div class="paper-collection"><h3>遇见过的材质</h3><div class="paper-stamps" id="paper-stamps"></div></div>
+    <p class="save-note" id="save-note">发现会留在当前浏览器里。</p>
+  </dialog>
+</body>
+</html>

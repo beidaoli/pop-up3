@@ -1,0 +1,2127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f2f1eb">
+  <meta name="description" content="POP! 一小片无所事事的时间。按压、滑动、揉捏，发现不同气泡纸和几件小事。">
+  <title>POP! — 一小片无所事事的时间</title>
+  <style>
+/* 页面与操作层；气泡薄膜由 renderer.js 绘制。 */
+:root {
+  color-scheme:light;
+  --paper:#f2f1eb;
+  --ink:#252c28;
+  --muted:#747970;
+  --line:#c9cdc3;
+  --accent:#d44c32;
+  --tint:#b9dce9;
+  font-family:Inter,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:var(--paper);
+  font-synthesis:none
+}
+* {
+  box-sizing:border-box
+}
+body {
+  margin:0;
+  min-height:100vh;
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  padding:26px 28px
+}
+button {
+  -webkit-tap-highlight-color:transparent;
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+  touch-action:manipulation
+}
+button:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:4px
+}
+button:disabled {
+  cursor:default
+}
+svg {
+  display:block;
+  width:20px;
+  height:20px;
+  flex-shrink:0
+}
+.experience {
+  width:min(100%,940px)
+}
+.masthead {
+  display:flex;
+  gap:26px;
+  align-items:center;
+  border-bottom:1px solid var(--ink);
+  padding-bottom:19px
+}
+.wordmark {
+  font-weight:900;
+  font-size:96px;
+  letter-spacing:-.095em;
+  line-height:.82;
+  color:var(--ink);
+  display:block;
+  margin-left:-5px
+}
+.wordmark span {
+  color:var(--accent);
+  margin-left:.02em
+}
+.intro {
+  flex:1;
+  padding-top:10px
+}
+.intro p {
+  font-size:16px;
+  letter-spacing:.06em;
+  margin:0 0 7px
+}
+.intro span,.eyebrow,.paper-series,.stage-caption,.save-note {
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace
+}
+.intro span {
+  font-size:11px;
+  letter-spacing:.055em;
+  color:var(--muted)
+}
+.discover-button {
+  border:1px solid var(--line);
+  border-radius:99px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 15px;
+  background:transparent;
+  font-size:13px;
+  min-height:44px
+}
+.discover-button svg {
+  width:17px;
+  height:17px
+}
+.discover-count {
+  color:var(--muted);
+  font:11px ui-monospace,monospace;
+  margin-left:5px
+}
+.toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  padding:17px 0 15px
+}
+.paper-info {
+  display:flex;
+  align-items:center;
+  gap:12px
+}
+.paper-swatch {
+  width:39px;
+  height:39px;
+  background:var(--tint);
+  border:1px solid #202c2518;
+  border-radius:50%;
+  position:relative;
+  box-shadow:inset 1px 1px 1px #ffffffb0,inset -1px -1px 2px #263a2819
+}
+.paper-swatch:after {
+  content:"";
+  position:absolute;
+  inset:7px;
+  border:1px solid #ffffffe0;
+  border-right-color:#202c2529;
+  border-bottom-color:#202c251c;
+  border-radius:50%
+}
+.paper-info h1 {
+  font-size:17px;
+  letter-spacing:.06em;
+  font-weight:600;
+  margin:0 0 4px
+}
+.paper-info p {
+  font-size:12px;
+  color:var(--muted);
+  margin:0
+}
+.modes {
+  display:flex;
+  padding:4px;
+  border-radius:6px;
+  background:#e4e7de;
+  gap:3px
+}
+.mode {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  border:0;
+  border-radius:3px;
+  background:transparent;
+  min-height:38px;
+  padding:0 15px;
+  font-size:13px;
+  white-space:nowrap
+}
+.mode.active {
+  background:var(--ink);
+  color:var(--paper);
+  box-shadow:0 1px 2px #1b251c2b
+}
+.mode svg {
+  width:17px;
+  height:17px
+}
+.stage {
+  position:relative;
+  border-radius:5px;
+  overflow:hidden;
+  isolation:isolate;
+  background:var(--tint);
+  box-shadow:0 1px 1px #22372b19,0 7px 26px -15px #13241d55
+}
+.stage canvas {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:760/550;
+  touch-action:none;
+  -webkit-user-select:none;
+  user-select:none;
+  outline:none;
+  cursor:crosshair
+}
+.stage[data-mode=gather] canvas {
+  cursor:grab
+}
+.stage[data-mode=gather] canvas:active {
+  cursor:grabbing
+}
+.stage-caption {
+  position:absolute;
+  left:18px;
+  bottom:14px;
+  font-size:10px;
+  letter-spacing:.14em;
+  color:#263b37a6;
+  pointer-events:none
+}
+.stage[data-dark=true] .stage-caption {
+  color:#f2fff1a6
+}
+.instruction-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 0 14px;
+  min-height:48px
+}
+.instruction-row p {
+  font-size:13px;
+  color:#686f65;
+  margin:0;
+  line-height:1.5
+}
+.paper-series {
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:.08em;
+  flex-shrink:0
+}
+.controls {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  justify-content:space-between;
+  border-top:1px solid var(--ink);
+  padding-top:14px
+}
+.control {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  padding:0 11px 0 0;
+  border:0;
+  background:transparent;
+  font-size:13px
+}
+.control svg {
+  width:18px;
+  height:18px
+}
+.sound-off {
+  display:none
+}
+.sound[aria-pressed=false] .sound-off {
+  display:block
+}
+.sound[aria-pressed=false] .sound-waves {
+  display:none
+}
+.quiet-note {
+  font-size:12px;
+  color:var(--muted);
+  margin:0;
+  letter-spacing:.02em
+}
+.new-sheet {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  font-size:14px;
+  font-weight:500;
+  background:var(--ink);
+  color:#f7f8ef;
+  border:0;
+  border-radius:5px;
+  min-height:47px;
+  padding:0 19px
+}
+.new-sheet svg {
+  width:17px;
+  height:17px
+}
+.new-sheet span {
+  font-size:11px;
+  color:#bfc7ba;
+  margin-left:9px;
+  font-weight:400
+}
+.new-sheet:active {
+  transform:translateY(1px)
+}
+.keyboard-note {
+  display:none;
+  margin:12px 0 0;
+  font-size:12px;
+  color:var(--muted)
+}
+.experience:has(canvas:focus-visible) .keyboard-note {
+  display:block
+}
+.sr-only {
+  position:absolute;
+  width:1px;
+  height:1px;
+  clip:rect(0,0,0,0);
+  overflow:hidden;
+  white-space:nowrap
+}
+/* 发现提示不拦截手势，不遮住控制按钮。 */
+.toast {
+  position:absolute;
+  left:50%;
+  bottom:26px;
+  max-width:calc(100% - 34px);
+  min-width:270px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  background:#f9faf2f7;
+  color:var(--ink);
+  border:1px solid #fff9;
+  border-radius:8px;
+  padding:13px 20px 14px 14px;
+  box-shadow:0 5px 25px #152e2630;
+  transform:translate(-50%,20px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .22s,transform .25s
+}
+.toast.visible {
+  transform:translate(-50%,0);
+  opacity:1
+}
+.toast-mark {
+  display:grid;
+  place-items:center;
+  min-width:39px;
+  width:39px;
+  height:43px;
+  color:var(--accent);
+  font-size:28px;
+  border-right:1px solid #ccd0c4;
+  padding-right:12px
+}
+.toast small {
+  font-size:10px;
+  color:var(--muted);
+  display:block;
+  letter-spacing:.07em;
+  margin-bottom:4px
+}
+.toast strong {
+  font-size:15px;
+  font-weight:600;
+  display:block
+}
+.toast p {
+  font-size:12px;
+  color:#767d70;
+  margin:5px 0 0;
+  line-height:1.4
+}
+.toast p:empty {
+  display:none
+}
+/* 成就册只在用户打开时展示。 */
+dialog {
+  color:var(--ink);
+  background:#f5f5ee;
+  border:1px solid #d7dbce;
+  box-shadow:0 25px 90px #17291c40;
+  border-radius:12px;
+  padding:27px;
+  width:min(670px,calc(100% - 28px));
+  max-height:86svh;
+  overflow:auto
+}
+dialog::backdrop {
+  background:#14211979;
+  backdrop-filter:blur(5px)
+}
+.album-head {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:20px
+}
+.eyebrow {
+  font-size:10px;
+  letter-spacing:.13em;
+  color:var(--accent);
+  margin:0 0 10px
+}
+.album-head h2 {
+  font-size:25px;
+  letter-spacing:-.015em;
+  line-height:1.25;
+  margin:0;
+  font-weight:550
+}
+.close-button {
+  width:36px;
+  height:36px;
+  border:1px solid var(--line);
+  border-radius:50%;
+  background:transparent;
+  display:grid;
+  place-items:center;
+  flex:none
+}
+.close-button svg {
+  width:16px;
+  height:16px
+}
+.album-intro {
+  font-size:13px;
+  color:var(--muted);
+  margin:12px 0 24px
+}
+.achievement-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px
+}
+.achievement {
+  border:1px solid #cfd5c7;
+  border-radius:5px;
+  padding:18px 16px;
+  display:flex;
+  gap:13px;
+  min-height:110px;
+  align-items:center
+}
+.achievement.locked {
+  background:#e8ebe341;
+  border-color:#d9ded2
+}
+.achievement-mark {
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:38px;
+  font-size:27px;
+  color:var(--accent)
+}
+.achievement.locked .achievement-mark {
+  color:#b5bcb1;
+  filter:grayscale(1)
+}
+.achievement h3 {
+  font-size:14px;
+  font-weight:600;
+  margin:0 0 6px
+}
+.achievement.locked h3 {
+  color:#899282
+}
+.achievement p {
+  font-size:12px;
+  color:#7a8274;
+  margin:0;
+  line-height:1.55
+}
+.achievement.locked p {
+  color:#939b8d
+}
+.paper-collection {
+  padding-top:22px;
+  margin-top:22px;
+  border-top:1px solid var(--line)
+}
+.paper-collection h3 {
+  font-size:12px;
+  font-weight:500;
+  margin:0 0 14px;
+  color:var(--muted)
+}
+.paper-stamps {
+  display:flex;
+  gap:10px;
+  justify-content:space-between
+}
+.paper-stamp {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  flex:1;
+  min-width:0;
+  font-size:11px;
+  color:#7b8375
+}
+.stamp-color {
+  width:33px;
+  height:33px;
+  border-radius:50%;
+  background:var(--stamp);
+  border:1px solid #242f211f;
+  box-shadow:inset 1px 1px 2px #fff8;
+  display:grid;
+  place-items:center;
+  color:#fff;
+  font-size:16px
+}
+.paper-stamp.unseen .stamp-color {
+  background:transparent;
+  border-style:dashed;
+  border-color:#aab3a1;
+  box-shadow:none;
+  color:#aab3a1
+}
+.save-note {
+  font-size:10px;
+  text-align:center;
+  color:#8a9281;
+  margin:22px 0 0
+}
+@media(hover:hover) {
+  .discover-button:hover,.close-button:hover {
+    background:#e4e8dd
+  }
+  .mode:not(.active):hover {
+    background:#d6dece
+  }
+  .new-sheet:hover {
+    background:#405044
+  }
+}
+@media(max-width:700px) {
+  body {
+    padding:21px 16px
+  }
+  .masthead {
+    gap:17px;
+    padding-bottom:17px
+  }
+  .wordmark {
+    font-size:82px
+  }
+  .intro {
+    padding-top:3px
+  }
+  .intro p {
+    font-size:14px
+  }
+  .intro span {
+    font-size:9px
+  }
+  .discover-button {
+    padding:7px 11px;
+    gap:6px;
+    font-size:12px
+  }
+  .discover-count {
+    margin-left:0
+  }
+  .new-sheet span {
+    display:none
+  }
+  .quiet-note {
+    font-size:11px
+  }
+  .experience {
+    max-width:540px
+  }
+}
+@media(max-width:540px) {
+  body {
+    display:block;
+    padding:20px 12px 18px
+  }
+  .experience {
+    margin:auto
+  }
+  .masthead {
+    gap:10px;
+    position:relative;
+    padding-bottom:17px
+  }
+  .wordmark {
+    font-size:77px
+  }
+  .intro {
+    flex:1;
+    padding-top:27px
+  }
+  .intro p {
+    font-size:12px;
+    letter-spacing:0;
+    margin:0 0 6px
+  }
+  .intro span {
+    font-size:8px;
+    letter-spacing:0
+  }
+  .discover-button {
+    position:absolute;
+    right:0;
+    top:0;
+    min-height:30px;
+    padding:4px 8px;
+    transform:translateY(-6px);
+    font-size:10px;
+    gap:5px
+  }
+  .discover-button svg {
+    width:13px;
+    height:13px
+  }
+  .discover-count {
+    font-size:9px
+  }
+  .toolbar {
+    gap:9px;
+    padding:14px 0 13px
+  }
+  .paper-info {
+    gap:8px
+  }
+  .paper-swatch {
+    width:32px;
+    height:32px;
+    flex-shrink:0
+  }
+  .paper-info h1 {
+    font-size:15px;
+    margin-bottom:4px
+  }
+  .paper-info p {
+    font-size:10px;
+    white-space:nowrap
+  }
+  .mode {
+    min-height:37px;
+    padding:0 9px;
+    font-size:11px;
+    gap:5px
+  }
+  .mode svg {
+    width:15px;
+    height:15px
+  }
+  .modes {
+    padding:3px;
+    gap:2px
+  }
+  .instruction-row {
+    padding:10px 1px;
+    min-height:42px
+  }
+  .instruction-row p {
+    font-size:11px
+  }
+  .paper-series {
+    font-size:9px
+  }
+  .controls {
+    gap:10px;
+    padding-top:10px
+  }
+  .control {
+    font-size:12px;
+    gap:6px
+  }
+  .new-sheet {
+    font-size:13px;
+    min-height:44px;
+    padding:0 15px;
+    gap:8px
+  }
+  .quiet-note {
+    display:none
+  }
+  .stage-caption {
+    font-size:8px;
+    left:11px;
+    bottom:10px
+  }
+  .toast {
+    bottom:17px;
+    min-width:250px;
+    padding:11px 14px 11px 11px;
+    gap:10px
+  }
+  .toast strong {
+    font-size:14px
+  }
+  .toast p {
+    font-size:11px
+  }
+  dialog {
+    padding:21px 17px
+  }
+  .album-head h2 {
+    font-size:22px
+  }
+  .achievement-grid {
+    gap:8px
+  }
+  .achievement {
+    padding:13px 10px;
+    gap:7px;
+    min-height:113px;
+    align-items:flex-start;
+    flex-direction:column
+  }
+  .achievement-mark {
+    width:25px;
+    height:25px;
+    font-size:22px
+  }
+  .achievement h3 {
+    font-size:13px
+  }
+  .achievement p {
+    font-size:11px
+  }
+  .paper-stamps {
+    gap:5px
+  }
+  .paper-stamp {
+    font-size:9px
+  }
+  .save-note {
+    font-size:9px
+  }
+}
+@media(max-width:360px) {
+  .intro p {
+    font-size:11px
+  }
+  .intro span {
+    font-size:7px
+  }
+  .paper-info p {
+    max-width:112px;
+    white-space:normal
+  }
+  .mode {
+    padding:0 7px
+  }
+  .wordmark {
+    font-size:72px
+  }
+  .paper-series {
+    display:none
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .toast {
+    transition:none
+  }
+  .new-sheet:active {
+    transform:none
+  }
+  dialog::backdrop {
+    backdrop-filter:none
+  }
+}
+/* 让桌面画布随屏幕高度收放，主要操作始终在纸面下方可见。 */
+@media(min-width:701px) {
+  .experience {
+    width:min(940px,100%,max(530px,calc((100svh - 350px)*1.382)))
+  }
+}
+
+</style>
+  
+  
+  
+  
+</head>
+<body>
+  <main class="experience">
+    <header class="masthead">
+      <div class="wordmark" aria-label="POP!">POP<span>!</span></div>
+      <div class="intro"><p>一小片，无所事事的时间。</p><span>A LITTLE MOMENT OF NOTHING.</span></div>
+      <button class="discover-button" id="discoveries-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 3 15 8l6 1-4 5 .6 6-5.6-2.5L6.4 20 7 14 3 9l6-1Z"/></svg><span>小小发现</span><span class="discover-count" id="discover-count">0</span></button>
+    </header>
+    <section class="workspace" aria-label="气泡纸互动区域">
+      <div class="toolbar">
+        <div class="paper-info"><span class="paper-swatch" id="paper-swatch" aria-hidden="true"></span><div><h1 id="paper-name">冰蓝气泡</h1><p id="paper-note">轻一点，再轻一点。</p></div></div>
+        <div class="modes" role="group" aria-label="操作方式">
+          <button class="mode active" id="flat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="4" width="16" height="16" rx="1.5"/><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><circle cx="9" cy="15" r="2"/><circle cx="15" cy="15" r="2"/></svg>慢慢捏</button>
+          <button class="mode" id="gather" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="m4 9 4-5 6 2 5-1 1 7-3 7-8 1-5-5zM8 4l4 8-8 3m8-3 7-7m-7 7 5 7m-5-7-3 8"/></svg>揉成团</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="sheet" width="1140" height="825" tabindex="0" role="application" aria-label="气泡纸。触摸或按压泡泡，按住拖动可以连续捏；也可切换揉成团。" aria-describedby="instructions"></canvas>
+        
+        <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><span class="toast-mark" id="toast-mark" aria-hidden="true">✳</span><div><small id="toast-kicker">小小发现</small><strong id="toast-title"></strong><p id="toast-description"></p></div></div>
+      </div>
+      <div class="instruction-row"><p id="instructions" aria-live="polite">轻按或按住滑过，难捏的那颗多按一会儿。</p></div>
+    </section>
+    <footer class="controls">
+      <button class="sound control" id="sound" aria-pressed="true" aria-label="声音：开启"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/><path class="sound-off" d="m17 10 4 4m0-4-4 4"/></svg><span id="sound-label">声音开着</span></button>
+      <p class="quiet-note">每张纸，脾气都不一样。</p>
+      <button class="new-sheet" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/></svg>换一张<span>再来一点新鲜感</span></button>
+    </footer>
+    <p class="keyboard-note">可用方向键选择泡泡，按住空格或回车挤压。</p>
+    <p class="sr-only" id="a11y-status" aria-live="polite"></p>
+    <noscript>请启用 JavaScript 体验 POP!</noscript>
+  </main>
+  <dialog id="discoveries-dialog" aria-labelledby="album-title">
+    <div class="album-head"><div><p class="eyebrow">LITTLE DISCOVERIES</p><h2 id="album-title">原来，这也值得记住。</h2></div><button class="close-button" id="discoveries-close" aria-label="关闭小小发现"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
+    <p class="album-intro">没有期限。随手玩，慢慢遇见。</p>
+    <div class="achievement-grid" id="achievement-grid"></div>
+    <div class="paper-collection"><h3>遇见过的材质</h3><div class="paper-stamps" id="paper-stamps"></div></div>
+    <p class="save-note" id="save-note">发现会留在当前浏览器里。</p>
+  </dialog>
+<script>
+/* POP! / Material renderer
+ * Canvas 2D 材质：共同的塑料膜 + 熔接边缘 + 可变形鼓包 + 破裂后的褶皱。
+ * 静态气泡层会被缓存；按压只变换鼓包，揉捏时整个膜和气泡共享同一坐标映射。
+ */
+(() => {
+  'use strict';
+  const TAU = Math.PI * 2;
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const color = (rgb, a = 1) => `rgba(${rgb.map(n => Math.round(clamp(n, 0, 255))).join(',')},${clamp(a, 0, 1)})`;
+  const tint = (rgb, n) => rgb.map(c => clamp(c + n, 0, 255));
+  const WHITE = [252, 255, 251];
+  const random = seed => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const sprites = new WeakMap();
+  const films = new WeakMap();
+
+  function project(scene, x, y) {
+    const {width: W, height: H, bounds, fold = 0, twist = 0} = scene;
+    const cx = W / 2, cy = H / 2, f = fold;
+    const u = (x - cx) / Math.max(1, bounds.r - bounds.l), v = (y - cy) / Math.max(1, bounds.b - bounds.t);
+    const px = (x - cx) * (1 - .72 * f) + f * (27 * Math.sin(v * 11 + u * 7 + twist * .6) + 15 * Math.sin(u * 21 - v * 8));
+    const py = (y - cy) * (1 - .68 * f) + f * (26 * Math.sin(u * 12 - v * 6 + twist) + 13 * Math.cos(v * 19 + u * 8));
+    const z = f * (44 * Math.sin(u * 13 + v * 7 + twist) + 26 * Math.cos(v * 17 - u * 8));
+    const angle = (scene.rotation||0)*(1-f) + f * (twist * .72 + 1.4 * Math.sin(Math.hypot(u, v) * 3.3) + .8 * v);
+    const cs = Math.cos(angle), sn = Math.sin(angle), persp = 1 + z * .0018;
+    let qx = (px * cs - py * sn) * persp, qy = (px * sn + py * cs) * persp;
+    const dist = Math.hypot(qx, qy), limit = Math.min(W, H) * (.47 - .095 * f);
+    if (f > .48 && dist > limit) {
+      const k = mix(1, (limit + (dist - limit) * .14) / dist, clamp((f - .48) / .18, 0, 1));
+      qx *= k; qy *= k;
+    }
+    return {x: cx + qx + Math.sin(y * .039) * 1.05 * (1 - f), y: cy + qy + Math.sin(x * .031) * 1.05 * (1 - f), z};
+  }
+
+  function geometry(scene, bubble) {
+    const p = project(scene, bubble.x, bubble.y), x = project(scene, bubble.x + 4, bubble.y), y = project(scene, bubble.x, bubble.y + 4);
+    let a = (x.x - p.x) / 4, b = (x.y - p.y) / 4, c = (y.x - p.x) / 4, d = (y.y - p.y) / 4;
+    const sx = Math.max(1, Math.hypot(a, b) / 1.12), sy = Math.max(1, Math.hypot(c, d) / 1.12);
+    return {x: p.x, y: p.y, z: p.z, a: a / sx, b: b / sx, c: c / sy, d: d / sy};
+  }
+
+  function path(ctx, points, close = true) {
+    ctx.beginPath();
+    if (!points.length) return;
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+    if (close) ctx.closePath();
+  }
+
+  function line(ctx, points, stroke, width = .7) {
+    path(ctx, points, false); ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke();
+  }
+
+  // All shapes share a unit outline; welded edge, dome and collapsed membrane match.
+  function outline(bubble, shape, scale = 1) {
+    if (shape === 'heart') {
+      const points = [];
+      for (let i = 0; i < 80; i++) {
+        const t = i / 80 * TAU;
+        const x = Math.pow(Math.sin(t), 3);
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16 - .08;
+        points.push({x: x * bubble.radius * scale, y: y * bubble.radius * scale});
+      }
+      return points;
+    }
+    const points = [], rim = bubble.rim || [];
+    for (let i = 0; i < 96; i++) {
+      const a = i / 96 * TAU, z = i / 96 * 24, k = Math.floor(z), t = z - k;
+      const r0 = rim[k % rim.length] || 1, r1 = rim[(k + 1) % rim.length] || 1;
+      const rr = bubble.radius * scale * (1 + (mix(r0, r1, t * t * (3 - 2 * t)) - 1) * .67);
+      const power=shape==='pillow'?.58:1;
+      const x=Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),power)*rr*(shape==='pillow'?.97:1);
+      const y=Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),power)*rr*(shape==='oval'?.73:shape==='pillow'?.82:(.965+(bubble.seed||.5)*.035));
+      points.push({x,y});
+    }
+    return points;
+  }
+
+  function contourPart(ctx, points, from, length, stroke, width) {
+    const n = points.length, pts = [];
+    const first = Math.floor(from * n), last = first + Math.max(2, Math.floor(length * n));
+    for (let i = first; i <= last; i++) pts.push(points[(i + n * 4) % n]);
+    line(ctx, pts, stroke, width);
+  }
+
+  function makeSprite(radius, paint) {
+    const extent = radius * 1.19 + 3, scale = 2.25;
+    const c = document.createElement('canvas');
+    c.width = c.height = Math.ceil(extent * 2 * scale);
+    const ctx = c.getContext('2d');
+    ctx.translate(c.width / 2, c.height / 2); ctx.scale(scale, scale);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    paint(ctx);
+    return {canvas: c, size: c.width / scale};
+  }
+
+  function drawSprite(ctx, sprite) {
+    ctx.drawImage(sprite.canvas, -sprite.size / 2, -sprite.size / 2, sprite.size, sprite.size);
+  }
+
+  function material(paper) {
+    const tone = paper.tone || [229, 241, 234], table = paper.table || [129, 159, 151];
+    const luminance = (table[0] * .21 + table[1] * .72 + table[2] * .07) / 255;
+    return {tone, table, dark: table.map(v => v * .40), haze: clamp(paper.haze ?? .2, 0, 1), shine: clamp(paper.shine ?? .75, 0, 1), luminance};
+  }
+
+  function paintSeam(ctx, bubble, paper, m) {
+    const r = bubble.radius, o = outline(bubble, paper.shape, 1.035), i = outline(bubble, paper.shape, .976);
+    const rnd = random(Math.floor(bubble.seed * 4294967295) + 1031);
+    // A cloudy heat-seal catches light in patches; it is not a pair of drawn hoops.
+    path(ctx, o); ctx.fillStyle = color(m.tone, .07 + .08 * m.haze); ctx.fill();
+    ctx.strokeStyle = color(WHITE, .055 + m.shine * .055); ctx.lineWidth = r * .13; ctx.stroke();
+    const phase = rnd() * .75, variation = .65 + rnd() * .45;
+    for (let j = 0; j < 22; j++) {
+      const lit = Math.pow(.5 + .5 * Math.cos(j / 22 * TAU + 2.3 + phase), 3);
+      const alpha = (.025 + lit * .27 + rnd() * .05) * variation;
+      ctx.shadowColor = color(WHITE, alpha * .6); ctx.shadowBlur = 1.1;
+      contourPart(ctx, o, j / 22, .05, color(WHITE, alpha), .75 + rnd() * r * .028);
+    }
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    contourPart(ctx, i, .06 + rnd() * .06, .11 + rnd() * .05, color(WHITE, .16 + m.shine * .14), 1.0);
+    contourPart(ctx, i, .60, .16, color(m.dark, .10), .65);
+    for (let j = 0; j < 10; j++) {
+      const k = Math.floor(rnd() * o.length), p = o[k], a = i[k], wobble = (rnd() - .5) * r * .08;
+      line(ctx, [{x: a.x, y: a.y}, {x: p.x * 1.025 + wobble, y: p.y * 1.025 - wobble}], color(WHITE, .07 + rnd() * .19), .4 + rnd() * .35);
+    }
+  }
+
+  function paintDome(ctx, bubble, paper, m) {
+    const r = bubble.radius, rnd = random(Math.floor(bubble.seed * 4294967295) + 229);
+    const o = outline(bubble, paper.shape, .968);
+    path(ctx, o); ctx.save(); ctx.clip();
+    // A nearly clear center, a soft pressure gradient, and thin rim refraction.
+    const fill = ctx.createRadialGradient(-r * .27, -r * .30, r * .05, r * .04, r * .03, r * 1.04);
+    fill.addColorStop(0, color(WHITE, .11 + m.haze * .13));
+    fill.addColorStop(.39, color(m.tone, .065 + m.haze * .23));
+    fill.addColorStop(.73, color(m.dark, .035));
+    fill.addColorStop(.88, color(m.dark, .13 + m.haze * .035));
+    fill.addColorStop(.964, color(WHITE, .07 + m.shine * .085));
+    fill.addColorStop(1, color(WHITE, .08));
+    ctx.fillStyle = fill; ctx.fillRect(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2);
+    const milk = ctx.createLinearGradient(-r, -r * .8, r * .75, r);
+    milk.addColorStop(0, color(WHITE, .11 + m.haze * .09));
+    milk.addColorStop(.31, color(WHITE, .035));
+    milk.addColorStop(.65, color(m.tone, 0));
+    milk.addColorStop(.94, color(WHITE, .08 + m.haze * .06));
+    ctx.fillStyle = milk; ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+    // Only short, varying stretches of the inflated edge reflect the light source.
+    contourPart(ctx, o, .46 + rnd() * .08, .055 + rnd() * .07, color(WHITE, .26 + m.shine * .19), .72 + rnd() * .5);
+    contourPart(ctx, o, .68 + rnd() * .06, .035 + rnd() * .045, color(WHITE, .19 + m.shine * .15), .74);
+    contourPart(ctx, o, .07 + rnd() * .10, .065 + rnd() * .065, color(WHITE, .25 + m.shine * .20), .85 + rnd() * .35);
+    contourPart(ctx, o, .29, .06 + rnd() * .04, color(m.dark, .10), .65);
+    ctx.save(); path(ctx, o); ctx.clip();
+    if (paper.shape === 'heart') {
+      // Broad but crinkled highlight on one heart lobe, with its pressed seam visible.
+      const side = rnd() > .5 ? 1 : -1, x = r * .53 * side;
+      const pts = [{x, y: -r * .69}, {x: x + r * .11 * side, y: -r * .41}, {x: x + r * .03, y: -r * .13}, {x: x - r * .10 * side, y: -r * .24}, {x: x - r * .03, y: -r * .52}];
+      path(ctx, pts); const hg = ctx.createLinearGradient(x - r * .1, -r * .6, x + r * .08, -r * .1);
+      hg.addColorStop(0, color(WHITE, .14)); hg.addColorStop(.45, color(WHITE, .63 + m.shine * .2)); hg.addColorStop(1, color(WHITE, .07));
+      ctx.fillStyle = hg; ctx.fill();
+      line(ctx, [{x: x - r * .03, y: -r * .56}, {x: x + r * .015, y: -r * .36}, {x: x - r * .045, y: -r * .22}], color(WHITE, .66), .9);
+    }
+    const anchor = -.75 * Math.PI + (rnd() - .5) * .64;
+    const patches = 2 + Math.floor(rnd() * 3);
+    for (let j = 0; j < patches; j++) {
+      const a = anchor + (rnd() - .5) * .52, near = .74 + rnd() * .13, span = .12 + rnd() * .24;
+      const outer = near + .035 + rnd() * .045;
+      const p1 = {x: Math.cos(a) * r * near, y: Math.sin(a) * r * near};
+      const p2 = {x: Math.cos(a + span) * r * near, y: Math.sin(a + span) * r * near};
+      const bend = {x: Math.cos(a + span * .47) * r * outer, y: Math.sin(a + span * .47) * r * outer};
+      const inner = {x: Math.cos(a + span * .6) * r * (near - .045 - rnd() * .035), y: Math.sin(a + span * .6) * r * (near - .045 - rnd() * .035)};
+      // A tapered curved reflection, like a tiny softbox reflected in flexible film.
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(bend.x, bend.y, p2.x, p2.y); ctx.quadraticCurveTo(inner.x, inner.y, p1.x, p1.y); ctx.closePath();
+      const light = ctx.createLinearGradient(p1.x, p1.y, p2.x + .01, p2.y + .01);
+      light.addColorStop(0, color(WHITE, .08)); light.addColorStop(.45, color(WHITE, (.43 + rnd() * .3) * (.6 + .4 * m.shine))); light.addColorStop(1, color(WHITE, .12));
+      ctx.fillStyle = light; ctx.fill();
+      if (rnd() > .45) {
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(bend.x, bend.y, p2.x, p2.y);
+        ctx.strokeStyle = color(WHITE, .46 + rnd() * .17); ctx.lineWidth = .55; ctx.stroke();
+      }
+    }
+    // Stretch wrinkles travel only a short way into the inflated membrane.
+    for (let j = 0; j < 5; j++) {
+      const a = rnd() * TAU, outer = r * (.88 + rnd() * .05), inner = outer - r * (.06 + rnd() * .17);
+      const p = {x: Math.cos(a) * outer, y: Math.sin(a) * outer};
+      const mid = {x: Math.cos(a + .06) * (outer + inner) / 2, y: Math.sin(a + .06) * (outer + inner) / 2};
+      const q = {x: Math.cos(a + .035) * inner, y: Math.sin(a + .035) * inner};
+      line(ctx, [p, mid, q], color(WHITE, .11 + rnd() * .24), .48 + rnd() * .34);
+    }
+    // A faint, long softbox trace varies between cells without painting a white disk.
+    if (rnd() > .4 && paper.shape !== 'heart') {
+      const x = r * (.18 + rnd() * .25);
+      const g = ctx.createLinearGradient(x - r * .06, -r * .6, x + r * .1, r * .5);
+      g.addColorStop(0, color(WHITE, 0)); g.addColorStop(.5, color(WHITE, .07 + m.haze * .08)); g.addColorStop(1, color(WHITE, 0));
+      ctx.beginPath(); ctx.moveTo(x, -r * .65); ctx.bezierCurveTo(x + r * .15, -r * .15, x - r * .1, r * .3, x - r * .06, r * .58);
+      ctx.strokeStyle = g; ctx.lineWidth = r * .13; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function paintCollapsed(ctx, bubble, paper, m) {
+    const r = bubble.radius, rnd = random(Math.floor(bubble.seed * 4294967295) + 813);
+    const o = outline(bubble, paper.shape, .96);
+    path(ctx, o); const g = ctx.createRadialGradient(-r * .25, -r * .1, 0, r * .1, r * .1, r);
+    g.addColorStop(0, color(m.dark, .13)); g.addColorStop(.51, color(m.tone, .065)); g.addColorStop(1, color(WHITE, .13 + m.haze * .11));
+    ctx.fillStyle = g; ctx.fill(); ctx.save(); ctx.clip();
+    const hubs = Array.from({length: 4}, () => ({x: (rnd() - .5) * r * 1.0, y: (rnd() - .5) * r * .95}));
+    for (let j = 0; j < 8; j++) {
+      const a = j / 8 * TAU + rnd() * .5;
+      const p = {x: Math.cos(a) * r * (.68 + rnd() * .28), y: Math.sin(a) * r * (.68 + rnd() * .28)};
+      const h = hubs[j % 4], k = {x: mix(h.x, p.x, .56) + (rnd() - .5) * r * .39, y: mix(h.y, p.y, .56) + (rnd() - .5) * r * .39};
+      const c1 = {x: mix(h.x, k.x, .55) + (rnd() - .5) * r * .18, y: mix(h.y, k.y, .55) + (rnd() - .5) * r * .18};
+      const c2 = {x: mix(k.x, p.x, .53) + (rnd() - .5) * r * .16, y: mix(k.y, p.y, .53) + (rnd() - .5) * r * .16};
+      const width = r * (.035 + rnd() * .065), nx = Math.sin(a) * width, ny = -Math.cos(a) * width;
+      // A pleat is a thin bent ribbon with a bright side and a soft shaded side.
+      // Its two ends taper into the film instead of meeting as sharp glass spokes.
+      ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.quadraticCurveTo(c1.x, c1.y, k.x, k.y); ctx.quadraticCurveTo(c2.x, c2.y, p.x, p.y);
+      ctx.quadraticCurveTo(c2.x + nx * .55, c2.y + ny * .55, k.x + nx, k.y + ny); ctx.quadraticCurveTo(c1.x + nx * .5, c1.y + ny * .5, h.x, h.y); ctx.closePath();
+      const fold = ctx.createLinearGradient(h.x, h.y, p.x + .01, p.y + .01);
+      fold.addColorStop(0, color(WHITE, .035)); fold.addColorStop(.36, color(WHITE, .17 + rnd() * .17)); fold.addColorStop(.68, color(m.tone, .12)); fold.addColorStop(1, color(WHITE, .05));
+      ctx.fillStyle = fold; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(h.x + .65, h.y + .8); ctx.quadraticCurveTo(c1.x + .65, c1.y + .8, k.x + .65, k.y + .8); ctx.quadraticCurveTo(c2.x + .65, c2.y + .8, p.x + .65, p.y + .8);
+      ctx.strokeStyle = color(m.dark, .13 + rnd() * .10); ctx.lineWidth = .65 + rnd() * .48; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.quadraticCurveTo(c1.x, c1.y, k.x, k.y); ctx.quadraticCurveTo(c2.x, c2.y, p.x, p.y);
+      const reflection = ctx.createLinearGradient(h.x, h.y, p.x + .01, p.y + .01);
+      reflection.addColorStop(0, color(WHITE, .05)); reflection.addColorStop(.31, color(WHITE, .32 + rnd() * .30)); reflection.addColorStop(.74, color(WHITE, .21 + rnd() * .25)); reflection.addColorStop(1, color(WHITE, .10));
+      ctx.strokeStyle = reflection; ctx.lineWidth = .72 + rnd() * 1.04; ctx.stroke();
+    }
+    ctx.restore();
+    contourPart(ctx, o, .05, .13 + rnd() * .12, color(WHITE, .37), 1.1);
+    contourPart(ctx, o, .51, .12 + rnd() * .10, color(WHITE, .28), .9);
+  }
+
+  function cacheBubble(bubble, paper) {
+    let cache = sprites.get(bubble);
+    if (!cache || cache.paper !== paper || cache.radius !== bubble.radius) {
+      const m = material(paper);
+      cache = {paper, radius: bubble.radius, m,
+        seam: makeSprite(bubble.radius, c => paintSeam(c, bubble, paper, m)),
+        dome: makeSprite(bubble.radius, c => paintDome(c, bubble, paper, m)), collapsed: null};
+      sprites.set(bubble, cache);
+    }
+    if ((bubble.popped || bubble.visualAir < .78 || bubble.air < .78) && !cache.collapsed) cache.collapsed = makeSprite(bubble.radius, c => paintCollapsed(c, bubble, paper, cache.m));
+    return cache;
+  }
+
+  function drawBubble(ctx, scene, bubble, g) {
+    const cache = cacheBubble(bubble, scene.paper), r = bubble.radius, p = clamp(bubble.squash || 0, 0, 1);
+    ctx.save(); ctx.translate(g.x, g.y); ctx.transform(g.a, g.b, g.c, g.d, 0, 0); ctx.rotate(bubble.angle || 0);
+    const air = bubble.visualAir ?? 1, deflating=bubble.popped&&bubble.slowLeak&&air>.14;
+    drawSprite(ctx, cache.seam);
+    // 气量变化只改变鼓包高度和反光；焊接边位置固定。
+    if (bubble.popped || air < .79) {
+      const bounce = bubble.popAge < 110 ? Math.sin(Math.PI * bubble.popAge / 110) * .045 : 0;
+      ctx.save();ctx.scale(1+bounce,1-bounce);
+      ctx.globalAlpha=bubble.popped&&!deflating?1:clamp((.79-air)/.62,0,1);
+      if(cache.collapsed)drawSprite(ctx,cache.collapsed);ctx.restore();
+    }
+    if ((!bubble.popped||deflating) && air > .14) {
+      ctx.save();
+      const bulge=clamp(air-1,0,1.15),flat=clamp(1-air,0,1);
+      ctx.globalAlpha=clamp((air-.10)/.69,0,1);
+      ctx.translate(p*r*.035,p*r*.075-bulge*r*.045);
+      ctx.scale(1-p*.12-flat*.13+bulge*.045,1-p*.30-flat*.37+bulge*.09);ctx.rotate(-p*.08);
+      drawSprite(ctx,cache.dome);
+      if(bulge>.07){
+        const contour=outline(bubble,scene.paper.shape,.90);
+        contourPart(ctx,contour,.48,.18,color(WHITE,bulge*.55),1+bulge*.8);
+        contourPart(ctx,contour,.03,.18,color(cache.m.dark,bulge*.23),1.4);
+      }
+      if (p > .13) {
+        const rnd = random(Math.floor(bubble.seed * 4294967295) + 5);
+        for (let j = 0; j < 5; j++) {
+          const a = rnd() * TAU, ra = r * (.86 + rnd() * .08), ri = r * (.45 - p * .18);
+          line(ctx, [{x: Math.cos(a) * ra, y: Math.sin(a) * ra}, {x: Math.cos(a + .05) * ri, y: Math.sin(a + .05) * ri}], color(WHITE, p * .37), .75);
+        }
+      }
+      if (bubble.special && bubble.revealed) {
+        ctx.beginPath(); ctx.ellipse(r * .09, r * .05, r * .12, r * .085, -.35, .15, Math.PI * 1.7);
+        ctx.strokeStyle = color(cache.m.dark, .31); ctx.lineWidth = .9; ctx.stroke();
+        ctx.translate(-.5, -.6); ctx.strokeStyle = color(WHITE, .56); ctx.lineWidth = .75; ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (bubble.highlight) {
+      const contour = outline(bubble, scene.paper.shape, 1.10);
+      path(ctx, contour); ctx.strokeStyle = color(WHITE, .92); ctx.lineWidth = 1.8; ctx.setLineDash([2, 4]); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function filmData(scene) {
+    const b = scene.bounds, key = `${scene.width}/${scene.height}/${b.l}/${b.r}/${b.t}/${b.b}`;
+    let data = films.get(scene.bubbles);
+    if (data && data.key === key) return data;
+    const rnd = random(Math.floor((scene.bubbles[0]?.seed || .31) * 4294967295) + 723);
+    const edge = [], nx = 36, ny = 28, wiggle=scene.edgeWiggle||2, tear=scene.cut==='torn'?1:0;
+    for (let i = 0; i <= nx; i++) edge.push({x: mix(b.l, b.r, i / nx), y: b.t + (rnd()-.5)*wiggle + Math.sin(i*.94)*(1+tear*3)});
+    for (let i = 1; i <= ny; i++) edge.push({x: b.r + (rnd()-.5)*wiggle + Math.sin(i*.82)*(1+tear*3), y: mix(b.t, b.b, i / ny)});
+    for (let i = 1; i <= nx; i++) edge.push({x: mix(b.r, b.l, i / nx), y: b.b + (rnd()-.5)*wiggle + Math.sin(i*1.12)*(1+tear*3)});
+    for (let i = 1; i < ny; i++) edge.push({x: b.l + (rnd()-.5)*wiggle + Math.sin(i*.97)*(1+tear*3), y: mix(b.b, b.t, i / ny)});
+    const creases = [];
+    // Connect the neighborhoods of inflated pockets into a common wrinkled film.
+    for (const bubble of scene.bubbles) {
+      const count = scene.paper.shape === 'heart' ? 5 : 4;
+      for (let i = 0; i < count; i++) {
+        const a = rnd() * TAU, r = bubble.radius * (1.01 + rnd() * .07), len = bubble.radius * (.11 + rnd() * .23);
+        const p = {x: bubble.x + Math.cos(a) * r, y: bubble.y + Math.sin(a) * r};
+        const end = {x: p.x + Math.cos(a + (rnd() - .5) * .9) * len, y: p.y + Math.sin(a + (rnd() - .5) * .9) * len};
+        creases.push({points: [p, {x: mix(p.x, end.x, .5) + (rnd() - .5) * 3, y: mix(p.y, end.y, .5) + (rnd() - .5) * 3}, end], alpha: .11 + rnd() * .19, width: .4 + rnd() * .5});
+      }
+    }
+    // Longer crumpled cut-edge creases are what make the sheet feel flexible.
+    for (let i = 0; i < 38; i++) {
+      const side = i % 4, t = rnd();
+      const x = side < 2 ? mix(b.l, b.r, t) : side === 2 ? b.l : b.r;
+      const y = side < 2 ? side === 0 ? b.t : b.b : mix(b.t, b.b, t);
+      const dx = (side === 2 ? 1 : side === 3 ? -1 : rnd() - .5) * (8 + rnd() * 17);
+      const dy = (side === 0 ? 1 : side === 1 ? -1 : rnd() - .5) * (8 + rnd() * 17);
+      creases.push({points: [{x, y}, {x: x + dx * .45 + (rnd() - .5) * 7, y: y + dy * .45}, {x: x + dx, y: y + dy}], alpha: .24 + rnd() * .20, width: .6 + rnd() * .5});
+    }
+    const mesh = [], mx = 18, my = 16;
+    for (let j = 0; j < my; j++) for (let i = 0; i < mx; i++) mesh.push([
+      {x: mix(b.l, b.r, i / mx), y: mix(b.t, b.b, j / my)}, {x: mix(b.l, b.r, (i + 1) / mx), y: mix(b.t, b.b, j / my)},
+      {x: mix(b.l, b.r, (i + 1) / mx), y: mix(b.t, b.b, (j + 1) / my)}, {x: mix(b.l, b.r, i / mx), y: mix(b.t, b.b, (j + 1) / my)}
+    ]);
+    data = {key, edge, creases, mesh}; films.set(scene.bubbles, data); return data;
+  }
+
+  const grain = document.createElement('canvas'); grain.width = grain.height = 96;
+  {
+    const c = grain.getContext('2d'), pixels = c.createImageData(96, 96), rnd = random(588);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const v = rnd() < .5 ? 0 : 255;
+      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = v; pixels.data[i + 3] = Math.floor(rnd() * 9);
+    }
+    c.putImageData(pixels, 0, 0);
+  }
+
+  // 台面是独立缓存的一张画布；纹理会从半透明膜下透出来。
+  const surfaces = new WeakMap();
+  function background(ctx, scene, m) {
+    const W=scene.width,H=scene.height, surface=scene.surface||{rgb:m.table,end:tint(m.table,12),pattern:'plain'};
+    let cached=surfaces.get(scene.bubbles);
+    if(!cached||cached.width!==W||cached.height!==H){
+      const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+      const rnd=random(Math.floor((scene.bubbles[0]?.seed||.3)*4294967295)+819);
+      const gradient=g.createLinearGradient(0,0,W*.77,H);
+      gradient.addColorStop(0,color(surface.end));gradient.addColorStop(.60,color(surface.rgb));gradient.addColorStop(1,color(tint(surface.rgb,-11)));
+      g.fillStyle=gradient;g.fillRect(0,0,W,H);
+      const pattern=surface.pattern;
+      if(pattern==='grid'){
+        for(let i=0;i<W;i+=21){g.strokeStyle=color(m.dark,i%105===0?.16:.075);g.lineWidth=.65;g.beginPath();g.moveTo(i,0);g.lineTo(i,H);g.stroke();}
+        for(let i=0;i<H;i+=21){g.strokeStyle=color(m.dark,i%105===0?.16:.075);g.beginPath();g.moveTo(0,i);g.lineTo(W,i);g.stroke();}
+      }else if(pattern==='stripe'){
+        g.save();g.translate(W/2,H/2);g.rotate(-.23);for(let i=-W;i<W;i+=28){g.fillStyle=color(WHITE,.10);g.fillRect(i,-H,12,H*2);}g.restore();
+      }else if(pattern==='glow'){
+        const glow=g.createRadialGradient(W*.27,H*.16,0,W*.27,H*.16,W*.8);glow.addColorStop(0,color(WHITE,.37));glow.addColorStop(1,color(WHITE,0));g.fillStyle=glow;g.fillRect(0,0,W,H);
+      }else if(pattern==='woven'){
+        for(let x=0;x<W;x+=3){g.fillStyle=color(m.dark,.06+rnd()*.07);g.fillRect(x,0,1,H);}
+        for(let y=0;y<H;y+=3){g.fillStyle=color(WHITE,.08+rnd()*.10);g.fillRect(0,y,W,1);}
+      }else if(pattern==='fiber'){
+        for(let i=0;i<1800;i++){const x=rnd()*W,y=rnd()*H;line(g,[{x,y},{x:x+(rnd()-.5)*12,y:y+(rnd()-.5)*4}],color(rnd()>.45?WHITE:m.dark,.045+rnd()*.07),.5);}
+      }else if(pattern==='speckle'){
+        for(let i=0;i<320;i++){const x=rnd()*W,y=rnd()*H,r=1+rnd()*4;g.beginPath();g.moveTo(x-r,y);g.lineTo(x+r*.5,y-r*.8);g.lineTo(x+r,y+r*.5);g.lineTo(x,y+r*.8);g.closePath();g.fillStyle=color(rnd()>.6?WHITE:rnd()>.5?[145,119,112]:m.dark,.08+rnd()*.17);g.fill();}
+      }
+      g.fillStyle=g.createPattern(grain,'repeat');g.fillRect(0,0,W,H);
+      cached=c;surfaces.set(scene.bubbles,cached);
+    }
+    ctx.drawImage(cached,0,0,W,H);
+  }
+
+  function drawTransfers(ctx,scene,m){
+    for(const b of scene.bubbles){
+      if(!b.donor||b.link===null||b.transferGlow<=0)continue;
+      const target=scene.bubbles[b.link],a=geometry(scene,b),z=geometry(scene,target),dx=z.x-a.x,dy=z.y-a.y;
+      const t=1-b.transferGlow;
+      // 短暂的细亮薄膜褶皱，从变瘪处向鼓起的邻居移动。
+      const mid={x:mix(a.x,z.x,.45),y:mix(a.y,z.y,.45)};
+      ctx.save();ctx.globalAlpha=Math.sin(Math.PI*clamp(t+.10,0,1))*.8;
+      line(ctx,[{x:a.x+dx*.27,y:a.y+dy*.27},mid,{x:a.x+dx*.72,y:a.y+dy*.72}],color(WHITE,.75),1.5);
+      ctx.beginPath();ctx.ellipse(mix(a.x,z.x,t),mix(a.y,z.y,t),2.8,1.6,Math.atan2(dy,dx),0,TAU);ctx.fillStyle=color(WHITE,.85);ctx.fill();ctx.restore();
+    }
+  }
+  function drawFilm(ctx, scene, data, m) {
+    const outline = data.edge.map(p => project(scene, p.x, p.y));
+    ctx.save(); path(ctx, outline);
+    ctx.shadowColor = color(m.dark, .32); ctx.shadowOffsetY = 4 + scene.fold * 9; ctx.shadowBlur = 7 + scene.fold * 20;
+    const g = ctx.createLinearGradient(scene.bounds.l, scene.bounds.t, scene.bounds.r, scene.bounds.b);
+    g.addColorStop(0, color(m.tone, .12 + m.haze * .16)); g.addColorStop(.28, color(m.tone, .09 + m.haze * .20)); g.addColorStop(.49, color(WHITE, .10 + m.haze * .14)); g.addColorStop(.74, color(m.tone, .04 + m.haze * .1)); g.addColorStop(1, color(m.tone, .15 + m.haze * .16));
+    ctx.fillStyle = g; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.shadowBlur = 0;
+    ctx.lineWidth = .85; ctx.strokeStyle = color(WHITE, .42); ctx.stroke(); ctx.clip();
+    const sheen = ctx.createLinearGradient(scene.width * .04, scene.height * .83, scene.width * .91, scene.height * .12);
+    sheen.addColorStop(0, color(WHITE, 0)); sheen.addColorStop(.27, color(WHITE, .015)); sheen.addColorStop(.35, color(WHITE, .095)); sheen.addColorStop(.40, color(WHITE, .012)); sheen.addColorStop(.57, color(WHITE, 0)); sheen.addColorStop(.71, color(WHITE, .065)); sheen.addColorStop(.77, color(WHITE, 0)); sheen.addColorStop(1, color(WHITE, .04));
+    ctx.fillStyle = sheen; ctx.fillRect(0, 0, scene.width, scene.height);
+    ctx.restore();
+    for (let i = 0; i < outline.length; i += 3) line(ctx, [outline[i], outline[(i + 1) % outline.length]], color(WHITE, .28), 1.35);
+  }
+
+  function drawCreases(ctx, scene, data, m, clip = true) {
+    ctx.save();
+    if (clip) {path(ctx, data.edge.map(p => project(scene, p.x, p.y))); ctx.clip();}
+    for (const crease of data.creases) {
+      const pts = crease.points.map(p => project(scene, p.x, p.y));
+      line(ctx, pts.map(p => ({x: p.x + .65, y: p.y + .75})), color(m.dark, crease.alpha * .36), crease.width * .7);
+      line(ctx, pts, color(WHITE, crease.alpha), crease.width);
+    }
+    ctx.restore();
+  }
+
+  function drawFold(ctx, scene, points, m) {
+    const slope = (points[0].z + points[3].z - points[1].z - points[2].z) / 68 + (points[0].z + points[1].z - points[2].z - points[3].z) / 108;
+    const f = scene.fold, shine = clamp(.06 + slope * .15, .015, .43) * f;
+    const g = ctx.createLinearGradient(points[0].x, points[0].y, points[2].x + .01, points[2].y + .01);
+    g.addColorStop(0, color(m.tone, (.09 + m.haze * .08) * f)); g.addColorStop(.48, color(WHITE, shine)); g.addColorStop(1, color(m.dark, clamp(-slope * .14, .015, .27) * f));
+    path(ctx, points); ctx.fillStyle = g; ctx.fill();
+    if (Math.abs(slope) > .54) line(ctx, [points[0], points[1]], color(WHITE, clamp(Math.abs(slope) * .14, 0, .38) * f), .7);
+  }
+
+  function draw(ctx, scene) {
+    const data = filmData(scene), m = material(scene.paper);
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    background(ctx, scene, m); drawFilm(ctx, scene, data, m);
+    if (scene.fold < .025) {
+      drawCreases(ctx, scene, data, m);
+      for (const bubble of scene.bubbles) drawBubble(ctx, scene, bubble, geometry(scene, bubble));
+    } else {
+      const items = data.mesh.map(patch => {
+        const points = patch.map(p => project(scene, p.x, p.y));
+        return {points, z: points.reduce((s, p) => s + p.z, 0) / 4};
+      });
+      for (const bubble of scene.bubbles) {const g = geometry(scene, bubble); items.push({bubble, g, z: g.z + 6});}
+      items.sort((a, b) => a.z - b.z);
+      for (const item of items) if (item.bubble) drawBubble(ctx, scene, item.bubble, item.g); else drawFold(ctx, scene, item.points, m);
+      drawCreases(ctx, scene, data, m, false);
+    }
+    drawTransfers(ctx,scene,m);
+    ctx.restore();
+  }
+
+  window.POPDraw = Object.freeze({draw, geometry, project});
+})();
+
+;
+/* POP! / 声音引擎
+ * 无素材时合成爆裂声；sampleUrls 可接入自行录制的 WAV/MP3/OGG。
+ * 录音通过 fetch 解码，建议用静态 HTTP 服务；加载失败时继续使用合成声。
+ * 不在暂停的 AudioContext 中排队，避免稍后突然补播一串旧声音。
+ */
+(() => {
+  'use strict';
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const value = (n, fallback) => Number.isFinite(n) ? n : fallback;
+  const random = (lo, hi) => lo + Math.random() * (hi - lo);
+  const MAX_VOICES = 24;
+
+  window.POPAudio = class POPAudio {
+    constructor(options = {}) {
+      this.enabled = true;
+      this.volume = clamp(value(options.volume, .5), 0, 1);
+      this.sampleUrls = Array.isArray(options.sampleUrls) ? options.sampleUrls.filter(url => typeof url === 'string') : [];
+      this.context = null;
+      this.master = null;
+      this.noise = null;
+      this.samples = [];
+      this.voices = new Set();
+      this.playedPops = 0;
+      this.soundCounts = {crisp:0,thud:0,hiss:0,silent:0,double:0};
+      this.lastCrinkle = -Infinity;
+    }
+
+    // 只能由用户点击/触摸时调用；构造函数本身不创建音频上下文。
+    unlock() {
+      if (!this.enabled) return;
+      try {
+        if (!this.context || this.context.state === 'closed') {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          const c = new AudioContext();
+          const master = c.createGain();
+          master.gain.value = this.volume;
+          const compressor = c.createDynamicsCompressor();
+          compressor.threshold.value = -18;
+          compressor.knee.value = 12;
+          compressor.ratio.value = 8;
+          compressor.attack.value = .002;
+          compressor.release.value = .09;
+          master.connect(compressor).connect(c.destination);
+          const noise = c.createBuffer(1, Math.ceil(c.sampleRate * .5), c.sampleRate);
+          const data = noise.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          this.context = c;
+          this.master = master;
+          this.noise = noise;
+          this.samples = [];
+          this.lastCrinkle = -Infinity;
+          c.onstatechange = () => { if (c.state !== 'running') this.stopAll(); };
+          this.loadSamples(c);
+        }
+        if (this.context.state !== 'running' && this.context.state !== 'closed') {
+          this.context.resume().catch(() => {});
+        }
+      } catch (_) {
+        // 声音不可用时，仍可正常操作泡泡纸。
+      }
+    }
+
+    async loadSamples(context) {
+      await Promise.all(this.sampleUrls.map(async url => {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) return;
+          const buffer = await context.decodeAudioData(await response.arrayBuffer());
+          if (this.context === context && buffer.duration > 0) this.samples.push(buffer);
+        } catch (_) { /* 留在合成音效，无需等待加载。 */ }
+      }));
+    }
+
+    setEnabled(enabled) {
+      this.enabled = Boolean(enabled);
+      if (!this.enabled) this.stopAll();
+      else this.unlock();
+      if (!this.master || !this.context) return;
+      try {
+        const now = this.context.currentTime;
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setTargetAtTime(this.enabled ? this.volume : 0, now, .008);
+      } catch (_) {}
+    }
+
+    ready() {
+      return this.enabled && this.context && this.context.state === 'running' && this.master && this.noise;
+    }
+
+    // 一个 voice 是一声爆裂（可能由三个声源叠加），结束时整组断开。
+    newVoice(kind) {
+      if (!this.ready()) return null;
+      if (this.voices.size >= MAX_VOICES) {
+        const rustle = [...this.voices].find(voice => voice.kind === 'crinkle');
+        if (kind === 'pop' && rustle) this.disposeVoice(rustle, true);
+        else return null;
+      }
+      const voice = { kind, nodes: [], sources: [], pending: 0, disposed: false };
+      this.voices.add(voice);
+      return voice;
+    }
+
+    source(voice, source) {
+      voice.nodes.push(source);
+      voice.sources.push(source);
+      voice.pending++;
+      source.onended = () => {
+        if (voice.disposed) return;
+        voice.pending--;
+        if (voice.pending <= 0) this.disposeVoice(voice, false);
+      };
+      return source;
+    }
+
+    node(voice, node) { voice.nodes.push(node); return node; }
+
+    disposeVoice(voice, stop) {
+      if (!voice || voice.disposed) return;
+      voice.disposed = true;
+      for (const source of voice.sources) {
+        source.onended = null;
+        if (stop) { try { source.stop(); } catch (_) {} }
+      }
+      for (const node of voice.nodes) { try { node.disconnect(); } catch (_) {} }
+      this.voices.delete(voice);
+    }
+
+    stopAll() {
+      for (const voice of [...this.voices]) this.disposeVoice(voice, true);
+      this.lastCrinkle = -Infinity;
+    }
+
+    pop(bubble, force = 1, delay = 0) {
+      const kind=bubble?.sound||'crisp';
+      if(kind==='silent'){this.soundCounts.silent++;return false;}
+      if(kind==='hiss'){const ok=this.hiss(clamp(bubble?.air||1,.2,1.8),delay);if(ok){this.soundCounts.hiss++;this.playedPops++;}return ok;}
+      const dull=kind==='thud', double=kind==='double';
+      const air=clamp(value(bubble?.air,1),.15,2.15);
+      const film=clamp(value(bubble?.membrane,1),.75,1.3);
+      const voice = this.newVoice('pop');
+      if (!voice) return false;
+      try {
+        const c = this.context;
+        const t = c.currentTime + clamp(value(delay, 0), 0, .12);
+        const pitch = clamp(value(bubble && bubble.pitch, 1)*Math.sqrt(air)*(dull?1.27:.83)*film, .48, 2.1);
+        const hardness = clamp((value(bubble && bubble.resistance, 1) - .66) / 3.2, 0, 1);
+        const strength = clamp((.42+value(force,1)*.15)*Math.sqrt(air)*film,.28,1.2);
+        const duration = clamp((dull?.064:.022) + hardness*(dull?.042:.015)+air*(dull?.017:.009),.023,.15);
+
+        if (this.samples.length) {
+          const source = this.source(voice, c.createBufferSource());
+          const gain = this.node(voice, c.createGain());
+          source.buffer = this.samples[Math.floor(Math.random() * this.samples.length)];
+          source.playbackRate.value = clamp(1 / pitch + random(-.045, .045), .65, 1.6);
+          gain.gain.value = strength * random(.62, .82);
+          source.connect(gain).connect(this.master);
+          source.start(t);
+          // 一次爆裂最多播放 0.8 秒，防止误放入的长录音占满声部。
+          source.stop(t + Math.min(.8, source.buffer.duration / source.playbackRate.value + .01));
+        } else {
+          const noise = this.source(voice, c.createBufferSource());
+          const band = this.node(voice, c.createBiquadFilter());
+          const envelope = this.node(voice, c.createGain());
+          noise.buffer = this.noise;
+          noise.playbackRate.value = random(.88, 1.16) / pitch;
+          band.type = 'bandpass';
+          band.frequency.value = (dull?1250+hardness*450:4200+hardness*1300) / pitch;
+          band.Q.value = dull?.55:random(.85,1.3);
+          envelope.gain.setValueAtTime(.0001, t);
+          envelope.gain.exponentialRampToValueAtTime((dull?.48:.74) * strength, t + .0012);
+          envelope.gain.exponentialRampToValueAtTime(.0001, t + duration);
+          noise.connect(band).connect(envelope).connect(this.master);
+
+          const snap = this.source(voice, c.createBufferSource());
+          const high = this.node(voice, c.createBiquadFilter());
+          const snapGain = this.node(voice, c.createGain());
+          snap.buffer = this.noise;
+          high.type = 'highpass';
+          high.frequency.value = clamp((4400 + hardness * 1500) / pitch, 2000, c.sampleRate * .45);
+          snapGain.gain.setValueAtTime(.0001, t);
+          snapGain.gain.exponentialRampToValueAtTime((dull?.05:.38) * strength, t + .0008);
+          snapGain.gain.exponentialRampToValueAtTime(.0001, t + Math.min(.024,.009*pitch));
+          snap.connect(high).connect(snapGain).connect(this.master);
+
+          const body = this.source(voice, c.createOscillator());
+          const bodyGain = this.node(voice, c.createGain());
+          body.type = 'sine';
+          body.frequency.setValueAtTime((dull?178+hardness*36:340+hardness*100) / pitch, t);
+          body.frequency.exponentialRampToValueAtTime(85 / pitch, t + duration * .7);
+          bodyGain.gain.setValueAtTime(.0001, t);
+          bodyGain.gain.exponentialRampToValueAtTime((dull?.42:.12) * strength, t + .0018);
+          bodyGain.gain.exponentialRampToValueAtTime(.0001, t + duration * .76);
+          body.connect(bodyGain).connect(this.master);
+
+          noise.start(t, random(0, .23)); noise.stop(t + duration + .008);
+          snap.start(t, random(0, .23)); snap.stop(t + .028);
+          body.start(t); body.stop(t + duration);
+        }
+        if(double){
+          const second=this.source(voice,c.createBufferSource()),filter=this.node(voice,c.createBiquadFilter()),gain=this.node(voice,c.createGain()),t2=t+random(.035,.060);
+          second.buffer=this.noise;filter.type='highpass';filter.frequency.value=3400/pitch;
+          gain.gain.setValueAtTime(.0001,t2);gain.gain.exponentialRampToValueAtTime(.35*strength,t2+.001);gain.gain.exponentialRampToValueAtTime(.0001,t2+.022);
+          second.connect(filter).connect(gain).connect(this.master);second.start(t2,random(0,.22));second.stop(t2+.028);
+        }
+        this.playedPops++;
+        this.soundCounts[double?'double':dull?'thud':'crisp']++;
+        return true;
+      } catch (_) {
+        this.disposeVoice(voice, true);
+        return false;
+      }
+    }
+
+    // 缓慢漏气：窄频嘶声，没有爆裂瞬态；气体转移也使用更轻的版本。
+    hiss(intensity=.6,delay=0){
+      const voice=this.newVoice('pop');if(!voice)return false;
+      try{
+        const c=this.context,t=c.currentTime+clamp(value(delay,0),0,.12),duration=.13+clamp(intensity,0,2)*.095;
+        const source=this.source(voice,c.createBufferSource()),filter=this.node(voice,c.createBiquadFilter()),gain=this.node(voice,c.createGain());
+        source.buffer=this.noise;filter.type='bandpass';filter.frequency.value=random(1700,2900);filter.Q.value=.68;
+        gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.11*clamp(intensity,.12,1.5),t+.022);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+        source.connect(filter).connect(gain).connect(this.master);source.start(t,random(0,.06));source.stop(t+duration+.008);return true;
+      }catch(_){this.disposeVoice(voice,true);return false;}
+    }
+
+    crinkle(intensity = .6) {
+      if (!this.ready()) return false;
+      const c = this.context, t = c.currentTime;
+      if (t - this.lastCrinkle < .065) return false;
+      const voice = this.newVoice('crinkle');
+      if (!voice) return false;
+      try {
+        const source = this.source(voice, c.createBufferSource());
+        const filter = this.node(voice, c.createBiquadFilter());
+        const gain = this.node(voice, c.createGain());
+        source.buffer = this.noise;
+        source.playbackRate.value = random(.66, 1.28);
+        filter.type = 'bandpass'; filter.frequency.value = random(1200, 3100); filter.Q.value = .8;
+        const duration = random(.065, .125);
+        gain.gain.setValueAtTime(.0001, t);
+        gain.gain.exponentialRampToValueAtTime(.083 * clamp(value(intensity, .6), .15, 1), t + .010);
+        gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+        source.connect(filter).connect(gain).connect(this.master);
+        source.start(t, random(0, .23)); source.stop(t + duration + .008);
+        this.lastCrinkle = t;
+        return true;
+      } catch (_) {
+        this.disposeVoice(voice, true);
+        return false;
+      }
+    }
+
+    snapshot() {
+      return {
+        enabled: this.enabled,
+        contextState: this.context ? this.context.state : 'uninitialized',
+        activeVoices: this.voices.size,
+        playedPops: this.playedPops,
+        soundCounts:{...this.soundCounts},
+      };
+    }
+  };
+})();
+
+;
+/* POP! — 小发现。只记录被发现的瞬间，不计算分数或催促进度。 */
+'use strict';
+
+(function attachDiscoveries(global) {
+  const VERSION = 1;
+  const DEFAULT_PAPERS = ['clear', 'blue', 'lime', 'black', 'heart', 'amber', 'rose', 'pillow', 'mint', 'milk'];
+  const DEFINITIONS = Object.freeze([
+    Object.freeze({ id: 'first', title: '初次见面', description: '捏破第一颗泡泡。', mark: '✳' }),
+    Object.freeze({ id: 'flow', title: '一口气', description: '平铺时一次滑动，连续捏破 10 颗。', mark: '〰' }),
+    Object.freeze({ id: 'handful', title: '一手包办', description: '一次揉捏，挤破至少 8 颗泡泡。', mark: '✺' }),
+    Object.freeze({ id: 'variety', title: '换个心情', description: '摸过所有基础材质的气泡纸。', mark: '◈' }),
+    Object.freeze({ id: 'stubborn', title: '你赢了，它没破', description: '对那颗倔强的泡泡试三次，或按住 1.6 秒。', mark: '∞' }),
+    Object.freeze({ id:'silence', title:'无声谢幕', description:'好不容易捏瘪了，什么声音也没有。',mark:'·' }),
+    Object.freeze({ id:'sigh', title:'一声叹息', description:'听到泡泡慢慢泄气的声音。',mark:'~' }),
+    Object.freeze({ id:'transfer', title:'空气搬家', description:'一颗瘪下去，另一颗鼓了起来。',mark:'↝' }),
+    Object.freeze({ id:'patience', title:'终于肯了', description:'坚持按住一颗特别硬的泡泡，终于破了。',mark:'✦' }),
+    Object.freeze({ id:'company', title:'原来不止你', description:'在同一张纸上发现至少两颗倔强泡泡。',mark:'∞' }),
+    Object.freeze({ id:'echo', title:'一声变两声', description:'一颗泡泡，发出两下短促的破裂声。',mark:'≋' }),
+    Object.freeze({ id: 'complete', title: '一个也不剩', description: '捏完一张纸上所有能捏破的泡泡。倔强的泡泡除外。', mark: '◎' }),
+  ]);
+  const BY_ID = new Map(DEFINITIONS.map(item => [item.id, item]));
+  const isId = value => typeof value === 'string' && /^[a-z][a-z0-9_-]{0,39}$/.test(value);
+  const safeNumber = value => typeof value === 'number' && Number.isFinite(value) ? value : 0;
+
+  function create(options = {}) {
+    const storageKey = typeof options.storageKey === 'string' && options.storageKey
+      ? options.storageKey : 'pop.discoveries.v1';
+    const suppliedPapers = Array.isArray(options.paperIds) ? options.paperIds.filter(isId) : [];
+    const knownPapers = new Set(suppliedPapers.length ? suppliedPapers : DEFAULT_PAPERS);
+    const unlocked = new Set();
+    const seenPapers = new Set();
+    const gestures = new Map();
+    let currentPaper = null;
+    let storage = null;
+    let storageAvailable = true;
+
+    // Some browsers deny localStorage for local files or private contexts.
+    // The interaction continues normally and keeps discoveries for this session.
+    try {
+      storage = global.localStorage;
+      if (!storage) throw new Error('Storage unavailable');
+      const text = storage.getItem(storageKey);
+      if (text) {
+        let saved;
+        try { saved = JSON.parse(text); } catch (_) { saved = null; }
+        if (saved && typeof saved === 'object' && saved.version === VERSION) {
+          if (Array.isArray(saved.unlocked)) {
+            for (const id of saved.unlocked) if (BY_ID.has(id)) unlocked.add(id);
+          }
+          if (Array.isArray(saved.seenPapers)) {
+            for (const id of saved.seenPapers) if (knownPapers.has(id)) seenPapers.add(id);
+          }
+        }
+      }
+    } catch (_) { storageAvailable = false; storage = null; }
+
+    function snapshot() {
+      return {
+        unlocked: DEFINITIONS.filter(item => unlocked.has(item.id)).map(item => item.id),
+        seenPapers: [...knownPapers].filter(id => seenPapers.has(id)),
+        total: DEFINITIONS.length,
+        storageAvailable,
+      };
+    }
+
+    function save() {
+      if (!storageAvailable || !storage) return;
+      try {
+        storage.setItem(storageKey, JSON.stringify({
+          version: VERSION,
+          unlocked: [...unlocked],
+          seenPapers: [...seenPapers],
+        }));
+      } catch (_) { storageAvailable = false; storage = null; }
+    }
+
+    // Callback errors must not break pressing, dragging or an animation frame.
+    function call(callback, ...args) {
+      if (typeof callback !== 'function') return;
+      try { callback(...args); } catch (_) { /* UI can recover on its next render. */ }
+    }
+
+    function notify(newIds) {
+      save();
+      const state = snapshot();
+      call(options.onChange, state);
+      for (const id of newIds) call(options.onUnlock, BY_ID.get(id), state);
+    }
+
+    function discover(id, added) {
+      if (!unlocked.has(id)) { unlocked.add(id); added.push(id); }
+    }
+
+    function sheet(paperId) {
+      // Every fresh sheet starts fresh gesture counters, even for the same type.
+      gestures.clear();
+      currentPaper = knownPapers.has(paperId) ? paperId : null;
+      if (!currentPaper) return snapshot();
+      const changed = !seenPapers.has(currentPaper);
+      seenPapers.add(currentPaper);
+      const added = [];
+      if (seenPapers.size === knownPapers.size) discover('variety', added);
+      if (changed || added.length) notify(added);
+      return snapshot();
+    }
+
+    function pop(event = {}) {
+      // Root calls this exactly once per actual rupture. A missing gesture ID
+      // still earns the first pop, but cannot accumulate a continuous gesture.
+      const added = [];
+      discover('first', added);
+      const id = event.gestureId;
+      const hasId = (typeof id === 'string' && id.length > 0 && id.length < 120)
+        || (typeof id === 'number' && Number.isFinite(id));
+      if (hasId) {
+        const record = gestures.get(id) || { flat: 0, gather: 0 };
+        if (event.mode === 'flat') record.flat += 1;
+        if (event.mode === 'gather') record.gather += 1;
+        gestures.set(id, record);
+        // Only recent gesture counters are relevant; saved progress stays tiny.
+        if (gestures.size > 32) gestures.delete(gestures.keys().next().value);
+        if (record.flat >= 10) discover('flow', added);
+        if (record.gather >= 8) discover('handful', added);
+      }
+      if (added.length) notify(added);
+      return snapshot();
+    }
+
+    function stubborn(event = {}) {
+      const added = [];
+      // Root supplies attempts for the same resistant bubble, not total taps.
+      if (safeNumber(event.attempts) >= 3 || safeNumber(event.heldMs) >= 1600) {
+        discover('stubborn', added);
+      }
+      if (added.length) notify(added);
+      return snapshot();
+    }
+
+    function event(id){
+      if(!['silence','sigh','transfer','patience','company','echo'].includes(id))return snapshot();
+      const added=[];discover(id,added);if(added.length)notify(added);return snapshot();
+    }
+    function complete() {
+      const added = [];
+      discover('complete', added);
+      if (added.length) notify(added);
+      return snapshot();
+    }
+
+    return Object.freeze({ sheet, pop, stubborn, event, complete, snapshot, definitions: DEFINITIONS });
+  }
+
+  global.POPDiscoveries = Object.freeze({ create, definitions: DEFINITIONS });
+})(window);
+
+;
+/* POP! P3 — 纸张数据、交互与界面。无需构建、框架或网络请求。 */
+(() => {
+  'use strict';
+  const CONFIG = {
+    tapForce: 0.81,
+    holdForcePerSecond: 2.65,
+    minimumPressMs: 52,
+    dragStep: 7,
+    stubbornHoldMs: 1600,
+    stubbornWeights: [0.47, 0.34, 0.13, 0.05, 0.01], // 0–4 颗，按纸张抽样
+    linkChance: .72, // 可能出现漏气串通的两颗泡泡
+    quietChance: .095,
+    hissChance: .08,
+    doubleChance: .07,
+    soundVolume: 0.5,
+    sampleUrls: [], // 例如 ['assets/audio/pop-01.wav', 'assets/audio/pop-02.wav']
+  };
+  const PAPERS = [
+    {id:'blue',name:'冰蓝气泡',note:'轻一点，再轻一点。',shape:'round',count:48,columns:8,mobileColumns:6,tone:[195,226,240],table:[120,171,194],haze:.14,shine:.85,pitch:1,resistance:1,swatch:'#acd2e4'},
+    {id:'clear',name:'原味透明',note:'拆快递时，舍不得扔的那张。',shape:'round',count:48,columns:8,mobileColumns:6,tone:[237,241,234],table:[166,175,164],haze:.08,shine:.93,pitch:1.05,resistance:1.05,swatch:'#c6cec0'},
+    {id:'lime',name:'青柠细泡',note:'小小颗，噼里啪啦。',shape:'round',count:108,columns:12,mobileColumns:9,tone:[228,239,182],table:[157,180,99],haze:.13,shine:.84,pitch:.78,resistance:.78,swatch:'#bccf7a'},
+    {id:'black',name:'午夜脆泡',note:'声音藏在夜色里。',shape:'round',count:80,columns:10,mobileColumns:8,tone:[212,224,225],table:[25,32,36],haze:.035,shine:1,pitch:.88,resistance:.92,swatch:'#384348'},
+    {id:'heart',name:'紫色心事',note:'每一颗心，都有一点脾气。',shape:'heart',count:35,columns:7,mobileColumns:5,tone:[227,215,245],table:[160,141,189],haze:.18,shine:.88,pitch:1.19,resistance:1.12,swatch:'#b6a2d1'},
+    {id:'amber',name:'蜂蜜薄膜',note:'暖黄色的一小片，像下午的光。',shape:'round',count:42,columns:7,mobileColumns:5,tone:[248,220,162],haze:.17,shine:.94,pitch:1.18,resistance:1.18,swatch:'#e5c078'},
+    {id:'rose',name:'桃子气泡',note:'软软的，也可能很难捏。',shape:'oval',count:54,columns:9,mobileColumns:6,tone:[250,193,201],haze:.13,shine:.91,pitch:1.05,resistance:1.08,swatch:'#e6a2ac'},
+    {id:'pillow',name:'空气枕',note:'鼓鼓的一大颗。',shape:'pillow',count:24,columns:6,mobileColumns:4,tone:[228,233,246],haze:.10,shine:.96,pitch:1.45,resistance:1.4,swatch:'#b4c3e2'},
+    {id:'mint',name:'雾薄荷',note:'淡淡的绿，细碎的声音。',shape:'round',count:72,columns:9,mobileColumns:7,tone:[194,238,219],haze:.24,shine:.73,pitch:.90,resistance:.88,swatch:'#a6d2bc'},
+    {id:'milk',name:'乳白软膜',note:'很软的一张，偶尔却不讲道理。',shape:'round',count:35,columns:7,mobileColumns:5,tone:[255,250,231],haze:.34,shine:.69,pitch:1.30,resistance:1.07,swatch:'#e2dfc6'},
+  ];
+  // 台面独立抽取，与膜材质、形状、排布交叉组合。
+  const SURFACES = [
+    {id:'ice',name:'冰蓝桌面',rgb:[126,172,194],end:[181,218,228],pattern:'plain'},
+    {id:'chalk',name:'白色绘图纸',rgb:[211,213,202],end:[239,235,218],pattern:'grid'},
+    {id:'ink',name:'深灰工作台',rgb:[24,32,40],end:[53,66,77],pattern:'plain'},
+    {id:'lilac',name:'紫罗兰渐变',rgb:[145,128,184],end:[211,182,205],pattern:'glow'},
+    {id:'kraft',name:'牛皮纸',rgb:[181,143,100],end:[216,190,147],pattern:'fiber'},
+    {id:'linen',name:'亚麻布',rgb:[155,163,145],end:[202,203,175],pattern:'woven'},
+    {id:'sky',name:'蓝白细条纹',rgb:[136,170,184],end:[193,213,211],pattern:'stripe'},
+    {id:'peach',name:'桃色日光',rgb:[207,142,137],end:[248,214,174],pattern:'glow'},
+    {id:'terrazzo',name:'碎石桌面',rgb:[189,187,182],end:[224,220,208],pattern:'speckle'},
+    {id:'forest',name:'深绿桌面',rgb:[36,75,66],end:[86,117,93],pattern:'fiber'},
+    {id:'lemon',name:'柠檬黄',rgb:[185,188,100],end:[239,227,165],pattern:'plain'},
+    {id:'slate',name:'蓝灰格纹',rgb:[83,106,129],end:[142,158,174],pattern:'grid'},
+  ];
+  const LAYOUTS = [
+    {id:'grid',name:'整齐方阵',stagger:0,row:1,jitter:.008,spread:.95},
+    {id:'hex',name:'密排错位',stagger:.5,row:.88,jitter:.006,spread:.98},
+    {id:'loose',name:'疏松排列',stagger:.22,row:1.10,jitter:.043,spread:.80},
+    {id:'ribbon',name:'细长条',stagger:.42,row:.93,jitter:.017,spread:.94},
+    {id:'mixed',name:'大小不一',stagger:.36,row:1.02,jitter:.028,spread:.90},
+  ];
+  const $ = id => document.getElementById(id);
+  const canvas = $('sheet'), ctx = canvas.getContext('2d'), stage = $('stage');
+  const clamp = (n,a,b) => Math.min(b,Math.max(a,n));
+  const mix = (a,b,t) => a+(b-a)*t;
+  const random = (a,b) => a+Math.random()*(b-a);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scene = {width:760,height:550,bounds:{l:40,r:720,t:30,b:520},bubbles:[],paper:PAPERS[0],fold:0,twist:0,time:0};
+  const audio = new POPAudio({volume:CONFIG.soundVolume,sampleUrls:CONFIG.sampleUrls});
+  const pointers = new Map();
+  let mode='flat', targetFold=0, targetTwist=0, frameId=0, lastFrame=0;
+  let serial=0, sheetSerial=0, columns=8, selected=0, keyboardActive=false;
+  let bag=[], surfaceBag=[], layoutBag=[], lastCrinkle=0, completed=false, toastTimer=0, toastQueue=[], toastActive=false;
+  const discoveries = POPDiscoveries.create({
+    paperIds:PAPERS.map(p=>p.id),
+    onUnlock: entry => queueToast(entry),
+    onChange: () => refreshAlbum(),
+  });
+
+  // 01 / 纸张。独立洗牌袋保证每类基础选项都能遇见，且相邻两张不会相同。
+  function shuffled(items) {
+    const out=items.slice();
+    for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+    return out;
+  }
+  function nextFrom(items, pool, previous) {
+    if(!pool.length){pool.push(...shuffled(items));if(pool[0].id===previous)[pool[0],pool[1]]=[pool[1],pool[0]];}
+    return pool.shift();
+  }
+  function createBubble(i) {
+    const roll=Math.random();
+    const resistance=(roll<.31?random(.57,.80):roll<.70?random(.86,1.37):roll<.94?random(1.42,2.75):random(3.05,4.35))*scene.paper.resistance;
+    // 音色既受阻力/气量影响，也有独立的随机膜厚与缺陷。
+    const audioRoll=Math.random();
+    const sound=audioRoll<CONFIG.quietChance?'silent':audioRoll<CONFIG.quietChance+CONFIG.hissChance?'hiss':audioRoll<CONFIG.quietChance+CONFIG.hissChance+CONFIG.doubleChance?'double':Math.random() < (resistance>1.7?.63:.24)?'thud':'crisp';
+    const air=random(.83,1.10);
+    return {i,x:0,y:0,radius:30,angle:random(-.16,.16)*(scene.paper.shape==='heart'?.34:1),seed:Math.random(),size:random(.94,1.035),
+      rim:Array.from({length:24},()=>random(.971,1.03)),facets:Array.from({length:14},()=>Math.random()),
+      resistance,pitch:random(.82,1.20)*scene.paper.pitch,contact:random(.88,1.11),sound,air,visualAir:air,link:null,transferUsed:false,vented:false,transferGlow:0,membrane:random(.8,1.22),
+      popped:false,popAge:1000,stress:0,squash:0,fatigue:0,pending:null,
+      special:false,revealed:false,highlight:false,attempts:0};
+  }
+  function layout() {
+    const mobile=window.innerWidth<=540,L=scene.arrangement;
+    scene.width=mobile?560:760;scene.height=mobile?700:550;
+    const base=mobile?scene.paper.mobileColumns:scene.paper.columns;
+    columns=scene.layoutColumns || (scene.layoutColumns=clamp(base+scene.columnDelta+(L.id==='ribbon'?(mobile?-1:3):0),3,15));
+    const rows=Math.ceil(scene.bubbles.length/columns),stagger=scene.paper.shape==='heart'?L.stagger*.65:L.stagger;
+    const step=Math.min((scene.width-86)/(columns+stagger),(scene.height-78)/(1+(rows-1)*L.row))*scene.sheetScale;
+    const x0=(scene.width-(columns-1+stagger)*step)/2+scene.offsetX*(mobile?.5:1);
+    const y0=(scene.height-(rows-1)*step*L.row)/2+scene.offsetY;
+    for(const b of scene.bubbles){const row=Math.floor(b.i/columns),column=b.i%columns;
+      b.x=x0+column*step+(row%2)*step*stagger+Math.sin(b.seed*33)*step*L.jitter;
+      b.y=y0+row*step*L.row+Math.cos(b.seed*45)*step*L.jitter;
+      b.radius=step*.455*L.spread*b.size*(L.id==='mixed'?.68+b.seed*.37:1);
+    }
+    const pad=step*.60;
+    scene.bounds={l:x0-pad,r:x0+(columns-1+stagger)*step+pad,t:y0-pad,b:y0+(rows-1)*step*L.row+pad};
+    canvas.style.aspectRatio=`${scene.width} / ${scene.height}`;
+    resizeCanvas();
+  }
+  function chooseDefects(){
+    // 独立抽样：一张可能没有倔强泡泡，也可能有好几颗。
+    const candidates=shuffled(scene.bubbles);let draw=Math.random(),n=0;
+    while(n<CONFIG.stubbornWeights.length-1&&draw>=CONFIG.stubbornWeights[n]){draw-=CONFIG.stubbornWeights[n];n++;}
+    for(const b of candidates.slice(0,n)){b.special=true;b.resistance=random(1.12,2.4);}
+    // 缺陷气路只在邻近、非倔强泡泡之间建立；一颗只参与一对。
+    if(Math.random()<CONFIG.linkChance){
+      const pairs=Math.random()<.20?3:Math.random()<.45?2:1;
+      let made=0;
+      for(const b of candidates){if(made>=pairs)break;if(b.special||b.link!==null)continue;
+        // 同行直接邻居，避免窗口变化时气路跨到另一行。
+        const other=scene.bubbles.find(v=>!v.special&&v.link===null&&v.i!==b.i&&Math.floor(v.i/columns)===Math.floor(b.i/columns)&&Math.abs(v.i-b.i)===1);
+        if(!other)continue;
+        b.link=other.i;other.link=b.i;b.donor=true;other.donor=false;b.resistance=Math.min(b.resistance,random(.9,1.65));made++;
+      }
+    }
+  }
+  function resizeCanvas() {
+    const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));
+    requestFrame();
+  }
+  function newSheet(first=false) {
+    cancelAll();audio.stopAll();
+    const base=nextFrom(PAPERS,bag,scene.paper.id), surface=nextFrom(SURFACES,surfaceBag,scene.surface?.id), arrangement=nextFrom(LAYOUTS,layoutBag,scene.arrangement?.id);
+    scene.surface=surface;scene.arrangement=arrangement;
+    scene.paper={...base,table:surface.rgb,haze:clamp(base.haze+random(-.045,.055),.025,.42),shine:clamp(base.shine+random(-.05,.06),.64,1)};
+    scene.layoutColumns=0;scene.columnDelta=Math.floor(random(-1,2));scene.sheetScale=random(.87,1);scene.rotation=random(-.058,.058);scene.offsetX=random(-16,16);scene.offsetY=random(-10,10);
+    scene.edgeWiggle=random(2,7);scene.cut= Math.random()<.42?'torn':'straight';
+    scene.fold=targetFold=scene.twist=targetTwist=0;
+    const count=clamp(base.count+Math.round(random(-.16,.16)*base.count),18,124);
+    scene.bubbles=Array.from({length:count},(_,i)=>createBubble(i));
+    sheetSerial++;completed=false;selected=0;keyboardActive=false;setMode('flat',false);
+    layout();chooseDefects();
+    $('paper-name').textContent=scene.paper.name;$('paper-note').textContent=scene.paper.note;
+    document.documentElement.style.setProperty('--tint',scene.paper.swatch);
+    stage.dataset.dark=String(surface.rgb[0]*.21+surface.rgb[1]*.72+surface.rgb[2]*.07<95);
+    discoveries.sheet(scene.paper.id);refreshAlbum();syncDOM();
+    $('a11y-status').textContent=`换成${scene.paper.name}，${scene.bubbles.length}颗泡泡。`;
+  }
+
+  // 02 / 发现册与提示。只记录发现，不保存捏泡泡的临时状态。
+  function queueToast(entry) {toastQueue.push(entry);showNextToast();}
+  function showNextToast() {
+    if(toastActive||!toastQueue.length)return;
+    toastActive=true;const entry=toastQueue.shift();
+    $('toast-mark').textContent=entry.mark||'✳';$('toast-title').textContent=entry.title;
+    $('toast-description').textContent=entry.description||'';$('toast').classList.add('visible');
+    toastTimer=window.setTimeout(()=>{$('toast').classList.remove('visible');toastTimer=window.setTimeout(()=>{toastActive=false;showNextToast();},220);},3400);
+  }
+  function refreshAlbum() {
+    const state=discoveries.snapshot(),unlocked=new Set(state.unlocked),seen=new Set(state.seenPapers);
+    $('discover-count').textContent=`${unlocked.size}`;
+    const cards=document.createDocumentFragment();
+    for(const def of discoveries.definitions){
+      const open=unlocked.has(def.id),card=document.createElement('article');card.className=`achievement${open?'':' locked'}`;
+      const mark=document.createElement('span');mark.className='achievement-mark';mark.setAttribute('aria-hidden','true');mark.textContent=open?def.mark:'·';
+      const body=document.createElement('div'),title=document.createElement('h3'),desc=document.createElement('p');
+      const secret=['stubborn','transfer','silence','sigh','patience','company','echo'].includes(def.id);
+      title.textContent=secret&&!open?'还没有遇见':def.title;
+      desc.textContent=secret&&!open?'随手捏捏，某个瞬间会明白。':def.description;
+      card.setAttribute('aria-label',`${open?'已发现':'未发现'}：${title.textContent}`);body.append(title,desc);card.append(mark,body);cards.append(card);
+    }
+    $('achievement-grid').replaceChildren(cards);
+    const stamps=document.createDocumentFragment();
+    for(const paper of PAPERS){const item=document.createElement('div');item.className=`paper-stamp${seen.has(paper.id)?'':' unseen'}`;
+      const color=document.createElement('span'),name=document.createElement('span');color.className='stamp-color';color.style.setProperty('--stamp',paper.swatch);color.setAttribute('aria-hidden','true');color.textContent=seen.has(paper.id)?(paper.shape==='heart'?'♡':'✓'):'?';name.textContent=paper.name;item.append(color,name);stamps.append(item);}
+    $('paper-stamps').replaceChildren(stamps);
+    $('save-note').textContent=state.storageAvailable?'发现会留在当前浏览器里。':'当前浏览器暂时无法保存，发现会保留到这次体验结束。';
+  }
+  function revealStubborn(b,heldMs=0) {
+    if(!b.special)return;
+    if(b.attempts>=3||heldMs>=CONFIG.stubbornHoldMs){
+      if(!b.revealed){b.revealed=true;$('instructions').textContent='这颗真的捏不爆。它赢了，给它留个位置吧。';$('a11y-status').textContent='发现了一颗捏不破的泡泡。';}
+      discoveries.stubborn({attempts:b.attempts,heldMs});
+      if(scene.bubbles.filter(v=>v.special&&v.revealed).length>=2)discoveries.event('company');
+    }
+  }
+  function recordAttempt(p,b) {
+    if(!b?.special||p.mode!=='flat'||p.attempts.has(b.i))return;
+    p.attempts.add(b.i);b.attempts++;revealStubborn(b);
+  }
+
+  // 03 / 唯一的破裂入口：任何输入方式都不能绕过特殊泡泡的保护。
+  function checkComplete(){
+    if(!completed&&scene.bubbles.every(item=>item.popped||item.special)){
+      completed=true;discoveries.complete();$('instructions').textContent=scene.bubbles.some(item=>item.special)?'能捏的都捏完了。倔的那些，就留着吧。':'这一张，已经心满意足了。';
+    }
+  }
+  function collapse(b,vented=false){b.popped=true;b.vented=vented;b.slowLeak=vented||b.sound==='hiss';b.air=0;b.popAge=0;b.stress=0;b.pending=null;}
+  function popBubble(b,force,gesture) {
+    if(b.popped||b.special)return false;
+    const other=b.link===null?null:scene.bubbles[b.link];
+    // 熔接不严的一对：第一次挤压气体移到邻居，守恒，不算爆裂。
+    if(b.donor&&!b.transferUsed&&other&&!other.popped){
+      const moved=Math.max(0,Math.min(b.air-.10,2.15-other.air));
+      if(moved>.25){
+        b.air-=moved;other.air+=moved;b.transferUsed=true;b.pending=null;b.stress=0;
+        b.transferGlow=other.transferGlow=1;other.resistance*=.85;
+        audio.hiss(.23);discoveries.event('transfer');
+        $('instructions').textContent='没破？空气好像跑到旁边去了。';return false;
+      }
+    }
+    // 空的连通泡不能独立发声；有气的邻居破裂后，另一侧一起泄气。
+    if(b.air<.24&&other&&!other.popped){b.pending=null;b.stress=0;return false;}
+    const air=b.air, sound=b.sound, resistance=b.resistance;
+    collapse(b);
+    if(other&&!other.popped){collapse(other,true);}
+    audio.pop({...b,air},force,gesture.mode==='gather'?Math.random()*.028:0);
+    discoveries.pop({gestureId:gesture.id,mode:gesture.mode,paperId:scene.paper.id});
+    if(sound==='silent')discoveries.event('silence');
+    if(sound==='hiss')discoveries.event('sigh');
+    if(sound==='double')discoveries.event('echo');
+    if(resistance>=2.7&&gesture.mode==='flat'&&gesture.heldMs>=650)discoveries.event('patience');
+    checkComplete();syncDOM();return true;
+  }
+  function applyForce(b,force,p,now=performance.now()) {
+    if(!b||b.popped)return;
+    if(b.air<.24&&b.link!==null&&!scene.bubbles[b.link].popped)return;
+    b.stress=Math.max(b.stress,force);
+    if(b.special){
+      if(p.mode==='flat'&&force>.55){if(!p.specialSince.has(b.i))p.specialSince.set(b.i,now);revealStubborn(b,now-p.specialSince.get(b.i));}
+      return;
+    }
+    if(force+b.fatigue>=b.resistance&&!b.pending){
+      const age=now-p.entered;
+      b.pending={at:now+Math.max(0,CONFIG.minimumPressMs-age),force,gesture:{id:p.id,mode:p.mode,heldMs:Math.max(0,now-p.entered)}};
+    }
+  }
+  function releaseTarget(p,cancel=false) {
+    const b=p.current;
+    if(b&&!b.popped){
+      if(!cancel){recordAttempt(p,b);b.fatigue=Math.min(.23,b.fatigue+Math.min(b.stress,1)*.055);}
+      if(!b.pending)b.stress=0;
+    }
+    p.current=null;
+  }
+  function setTarget(p,b,now) {
+    if(p.current===b)return;
+    releaseTarget(p);p.current=b;p.entered=now;
+    if(b&&!b.popped){b.stress=Math.max(b.stress,.4);if(b.special)p.specialSince.set(b.i,now);}
+  }
+  function pointFromEvent(e) {
+    const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*scene.width/r.width,y:(e.clientY-r.top)*scene.height/r.height};
+  }
+  function hit(point) {
+    let best=null,distance=Infinity;
+    for(const b of scene.bubbles){
+      const g=POPDraw.geometry(scene,b),det=g.a*g.d-g.b*g.c;
+      if(Math.abs(det)<.01)continue;
+      const dx=point.x-g.x,dy=point.y-g.y;
+      const x=(g.d*dx-g.c*dy)/det,y=(-g.b*dx+g.a*dy)/det;
+      const d=Math.hypot(x,y)/b.radius;
+      if(d<1.09&&d<distance){best=b;distance=d;}
+    }
+    return best;
+  }
+  function inside(point) {
+    const {l,r,t,b}=scene.bounds;
+    if(mode==='flat')return !!hit(point)||(point.x>=l-5&&point.x<=r+5&&point.y>=t-5&&point.y<=b+5);
+    return Math.hypot(point.x-scene.width/2,point.y-scene.height/2)<Math.min(scene.width,scene.height)*.4;
+  }
+  function devicePressure(e) {
+    // 普通鼠标常报告固定的 0.5，不能当成真实压力。
+    return e.pointerType==='pen'||(e.pointerType==='touch'&&e.pressure!==.5)?clamp(e.pressure||0,0,1):0;
+  }
+  function newGesture(point,e={}) {
+    const now=performance.now();return {...point,id:`${sheetSerial}:${++serial}`,mode,start:now,entered:now,last:now,current:null,pressure:devicePressure(e),motion:0,attempts:new Set(),specialSince:new Map()};
+  }
+  function pointerDown(e) {
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    if($('discoveries-dialog').open)return;
+    const point=pointFromEvent(e);if(!inside(point))return;
+    e.preventDefault();audio.unlock();keyboardActive=false;
+    const p=newGesture(point,e);pointers.set(e.pointerId,p);
+    try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+    if(mode==='flat')setTarget(p,hit(point),p.start);else{targetFold=.97;audio.crinkle(.75);}
+    requestFrame();
+  }
+  function trace(p,point,now) {
+    const dx=point.x-p.x,dy=point.y-p.y,distance=Math.hypot(dx,dy),dt=Math.max(12,now-p.last);
+    if(mode==='flat'){
+      const steps=Math.min(220,Math.max(1,Math.ceil(distance/CONFIG.dragStep))),visited=new Set();
+      const impulse=.94+Math.min(.32,distance/dt*.055)+Math.max(0,p.pressure-.55)*.65;
+      for(let i=1;i<=steps;i++){
+        const b=hit({x:mix(p.x,point.x,i/steps),y:mix(p.y,point.y,i/steps)});
+        setTarget(p,b,now);
+        if(b&&distance>4&&!visited.has(b.i)){visited.add(b.i);applyForce(b,impulse,p,now);}
+      }
+    }else{
+      targetTwist=clamp(targetTwist+(dx+dy*.6)/160,-2.8,2.8);
+      p.motion=clamp(p.motion+distance/160,0,1);targetFold=.97;
+      if(distance>4)audio.crinkle(clamp(distance/28,.25,1));
+    }
+    p.x=point.x;p.y=point.y;p.last=now;
+  }
+  function pointerMove(e) {
+    const p=pointers.get(e.pointerId);if(!p)return;
+    if(e.pointerType==='mouse'&&!(e.buttons&1)){endPointer(e,true);return;}
+    e.preventDefault();p.pressure=devicePressure(e);
+    const samples=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[];
+    for(const sample of samples)trace(p,pointFromEvent(sample),performance.now());
+    trace(p,pointFromEvent(e),performance.now());requestFrame();
+  }
+  function endPointer(e,cancel=false) {
+    const p=pointers.get(e.pointerId);if(!p)return;
+    if(!cancel){audio.unlock();trace(p,pointFromEvent(e),performance.now());
+      if(p.mode==='flat'&&p.current)applyForce(p.current,Math.max(CONFIG.tapForce,.4+(performance.now()-p.entered)/1000*CONFIG.holdForcePerSecond),p);
+      if(p.mode==='gather')for(const index of p.specialSince.keys())recordAttempt(p,scene.bubbles[index]);
+    }else for(const b of scene.bubbles){if(b.pending?.gesture.id===p.id){b.pending=null;b.stress=0;}}
+    releaseTarget(p,cancel);pointers.delete(e.pointerId);
+    try{if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}catch(_){}
+    if(mode==='gather'&&!pointers.size)targetFold=.69;
+    requestFrame();
+  }
+  function cancelAll() {
+    for(const [id,p] of pointers){releaseTarget(p,true);pointers.delete(id);if(typeof id==='number')try{if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch(_){} }
+    for(const b of scene.bubbles){b.stress=0;b.pending=null;}
+    if(mode==='gather')targetFold=.69;
+  }
+  function setMode(next,play=true) {
+    cancelAll();mode=next;targetFold=mode==='gather'?.69:0;targetTwist=mode==='gather'?.22:0;
+    for(const id of ['flat','gather']){const button=$(id),active=id===mode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
+    stage.dataset.mode=mode;$('instructions').textContent=mode==='flat'?'轻按或按住滑过，难捏的那颗多按一会儿。':'按住挤压，再拖动拧一拧。松手，它会稍稍舒展开。';
+    if(play){audio.unlock();audio.crinkle(.7);}requestFrame();
+  }
+
+  // 04 / 逐帧更新模拟压力；静止时停止刷新，节省手机电量。
+  function update(now,dt) {
+    const rate=reducedMotion?1:1-Math.exp(-dt*12);
+    scene.fold=mix(scene.fold,targetFold,rate);scene.twist=mix(scene.twist,targetTwist,rate);scene.time=now;
+    if(Math.abs(scene.fold-targetFold)<.001)scene.fold=targetFold;
+    if(Math.abs(scene.twist-targetTwist)<.001)scene.twist=targetTwist;
+    let active=scene.fold!==targetFold||scene.twist!==targetTwist||pointers.size>0;
+    for(const b of scene.bubbles)if(!b.pending)b.stress=0;
+    if(mode==='flat'){
+      for(const p of pointers.values())if(p.current)applyForce(p.current,.4+(now-p.entered)/1000*CONFIG.holdForcePerSecond+Math.max(0,p.pressure-.55)*1.1,p,now);
+    }else if(pointers.size){
+      for(const p of pointers.values()){
+        p.motion=Math.max(0,p.motion-dt*.8);
+        const power=.56+Math.min(4,(now-p.start)/1000*1.65)+p.motion*.64+Math.max(0,p.pressure-.55)*.8;
+        for(const b of scene.bubbles){if(b.popped)continue;const g=POPDraw.geometry(scene,b),d=Math.hypot(g.x-p.x,g.y-p.y);
+          const contact=clamp(1.3-d/(Math.min(scene.width,scene.height)*.46),.32,1)*b.contact;
+          applyForce(b,power*contact,p,now);
+        }
+      }
+      if(now-lastCrinkle>135){audio.crinkle(.4);lastCrinkle=now;}
+    }
+    for(const b of scene.bubbles){
+      const delta=b.air-b.visualAir;
+      if(Math.abs(delta)>.002){b.visualAir=mix(b.visualAir,b.air,reducedMotion?1:1-Math.exp(-dt*(b.slowLeak?6:13)));active=true;}else b.visualAir=b.air;
+      if(b.transferGlow>0){b.transferGlow=Math.max(0,b.transferGlow-dt*1.65);active=true;}
+      b.highlight=keyboardActive&&b.i===selected;
+      if(b.pending){active=true;if(now>=b.pending.at){const pending=b.pending;popBubble(b,pending.force,pending.gesture);}}
+      if(b.popped){if(b.popAge<220){b.popAge+=dt*1000;active=true;}continue;}
+      const target=clamp(b.stress/b.resistance,0,b.special?.92:1),ease=reducedMotion?1:1-Math.exp(-dt*(target>b.squash?25:14));
+      b.squash=mix(b.squash,target,ease);
+      if(Math.abs(b.squash-target)<.003)b.squash=target;else active=true;
+    }
+    return active;
+  }
+  function render() {
+    ctx.setTransform(canvas.width/scene.width,0,0,canvas.height/scene.height,0,0);
+    POPDraw.draw(ctx,scene);
+  }
+  function frame(now) {
+    frameId=0;const dt=lastFrame?clamp((now-lastFrame)/1000,.001,.05):.016;lastFrame=now;
+    const again=update(now,dt);render();syncDOM();
+    if(again)requestFrame();else lastFrame=0;
+  }
+  function requestFrame(){if(!frameId&&!document.hidden)frameId=requestAnimationFrame(frame);}
+  function syncDOM() {
+    canvas.dataset.paper=scene.paper.id;canvas.dataset.mode=mode;
+    canvas.dataset.total=String(scene.bubbles.length);canvas.dataset.popped=String(scene.bubbles.filter(b=>b.popped).length);
+    canvas.dataset.discovered=String(scene.bubbles.filter(b=>b.revealed).length);
+    canvas.dataset.active=String(pointers.size);canvas.dataset.fold=scene.fold.toFixed(3);
+    const soundState=audio.snapshot();
+    canvas.dataset.audio=soundState.contextState;canvas.dataset.playedPops=String(soundState.playedPops);
+  }
+
+  // 05 / 键盘等价操作，同样遵守阻力和特殊泡泡规则。
+  canvas.addEventListener('keydown',e=>{
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+      e.preventDefault();if(pointers.has('keyboard'))return;
+      const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns}[e.key];
+      selected=clamp(selected+offset,0,scene.bubbles.length-1);keyboardActive=true;
+      $('a11y-status').textContent=`泡泡${selected+1}，${scene.bubbles[selected].popped?'已瘪':scene.bubbles[selected].air<.24?'已挤扁但未破裂':'未破裂'}`;requestFrame();
+    }
+    if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(e.repeat||pointers.has('keyboard'))return;audio.unlock();keyboardActive=true;
+      const b=scene.bubbles[selected],g=POPDraw.geometry(scene,b),p=newGesture({x:g.x,y:g.y});pointers.set('keyboard',p);
+      if(mode==='flat')setTarget(p,b,p.start);else{p.x=scene.width/2;p.y=scene.height/2;targetFold=.97;}requestFrame();
+    }
+  });
+  canvas.addEventListener('keyup',e=>{if(e.code!=='Space'&&e.code!=='Enter')return;
+    e.preventDefault();const p=pointers.get('keyboard');if(!p)return;
+    if(mode==='flat'&&p.current)applyForce(p.current,Math.max(CONFIG.tapForce,.4+(performance.now()-p.entered)/1000*CONFIG.holdForcePerSecond),p);
+    else for(const i of p.specialSince.keys())recordAttempt(p,scene.bubbles[i]);
+    releaseTarget(p);pointers.delete('keyboard');if(mode==='gather')targetFold=.69;requestFrame();
+  });
+  canvas.addEventListener('blur',()=>{keyboardActive=false;if(pointers.has('keyboard'))cancelAll();requestFrame();});
+  canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);
+  canvas.addEventListener('pointerup',e=>endPointer(e));canvas.addEventListener('pointercancel',e=>endPointer(e,true));
+  canvas.addEventListener('lostpointercapture',e=>endPointer(e,true));canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  $('flat').addEventListener('click',()=>setMode('flat'));$('gather').addEventListener('click',()=>setMode('gather'));
+  $('reset').addEventListener('click',()=>newSheet());
+  $('sound').addEventListener('click',()=>{audio.setEnabled(!audio.snapshot().enabled);const enabled=audio.snapshot().enabled;
+    $('sound').setAttribute('aria-pressed',String(enabled));$('sound').setAttribute('aria-label',`声音：${enabled?'开启':'关闭'}`);$('sound-label').textContent=enabled?'声音开着':'安静一会儿';});
+  const dialog=$('discoveries-dialog');
+  $('discoveries-open').addEventListener('click',()=>{cancelAll();audio.stopAll();refreshAlbum();dialog.showModal();requestFrame();});
+  $('discoveries-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+  function pause(){cancelAll();audio.stopAll();lastFrame=0;requestFrame();}
+  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(frameId)cancelAnimationFrame(frameId);frameId=0;}else requestFrame();});
+  window.addEventListener('resize',()=>{cancelAll();layout();});
+  newSheet(true);
+  // 仅返回副本，方便学习和自动化检查；没有调试按钮或改状态的捷径。
+  window.POP=Object.freeze({snapshot:()=>({version:'P3',surface:scene.surface.id,arrangement:scene.arrangement.id,cut:scene.cut,rotation:scene.rotation,bounds:{...scene.bounds},mode,paper:scene.paper.id,size:{width:scene.width,height:scene.height},fold:scene.fold,twist:scene.twist,activePointers:pointers.size,
+    discoveries:discoveries.snapshot(),audio:audio.snapshot(),bubbles:scene.bubbles.map(b=>{const g=POPDraw.geometry(scene,b);return {i:b.i,x:g.x,y:g.y,radius:b.radius,resistance:b.resistance,popped:b.popped,special:b.special,air:b.air,visualAir:b.visualAir,link:b.link,donor:!!b.donor,transferUsed:b.transferUsed,vented:b.vented,sound:b.sound,revealed:b.revealed,squash:b.squash,attempts:b.attempts,pending:!!b.pending};})})});
+})();
+
+</script>
+</body>
+</html>
